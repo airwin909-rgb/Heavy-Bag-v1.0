@@ -1231,7 +1231,7 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // 339.292
     const REST_SECONDS = 60;
     const PREP_SECONDS = 5;
-    const CHUNK_PAUSE_MS = 550; // Short processing pause between chunks in R4-R6
+    const CHUNK_PAUSE_MS = 825; // Midpoint between 550ms and 1100ms
 
     const config = {
       style: "boxing",
@@ -1258,9 +1258,8 @@
       history: [],
       nextCallDelayMs: 0,
       isSpeaking: false,
-      chunkTimeoutId: null,
-      speechFallbackId: null,
       speechSessionId: 0,
+      chunkTimerId: null,
       rafId: null,
       wakeLock: null
     };
@@ -1381,189 +1380,156 @@
       try {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) {
-            audioCtx = new AudioContextClass();
-          }
+          if (AudioContextClass) audioCtx = new AudioContextClass();
         }
         if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
+          audioCtx.resume().catch(() => {});
         }
-        // Prime iOS/Safari speechSynthesis on user gesture
-        if ("speechSynthesis" in window) {
-          const primer = new SpeechSynthesisUtterance("");
-          primer.volume = 0;
-          window.speechSynthesis.speak(primer);
-        }
-      } catch (e) {
-        // Ignore gracefully if audio context blocked
+      } catch (e) {}
+
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const warmup = new SpeechSynthesisUtterance("");
+          warmup.volume = 0;
+          window.speechSynthesis.speak(warmup);
+        } catch (e) {}
       }
     }
 
-    function ringBell(rings = 1) {
+    function playBell(rings = 1) {
       if (!config.soundEnabled || !audioCtx) return;
       try {
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         for (let r = 0; r < rings; r++) {
           const start = audioCtx.currentTime + r * 0.28;
-          // Synthesize metallic boxing bell using harmonic oscillators
-          const freqs = [880, 1760, 2489, 3136];
-          freqs.forEach((freq, i) => {
+          const freqs = [880, 1320, 2100];
+          freqs.forEach((f, idx) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
-            osc.type = i === 0 ? "triangle" : "sine";
-            osc.frequency.setValueAtTime(freq, start);
-            const peak = 0.22 / (i + 1);
-            gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.exponentialRampToValueAtTime(peak, start + 0.008);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
+            osc.type = idx === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(f, start);
+            gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.08, start);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
             osc.connect(gain);
             gain.connect(audioCtx.destination);
             osc.start(start);
-            osc.stop(start + 1.2);
+            osc.stop(start + 0.9);
           });
         }
-      } catch (e) {
-        // Ignore audio errors
-      }
+      } catch (e) {}
     }
 
     function cancelSpeech() {
       state.speechSessionId += 1;
-      if (state.chunkTimeoutId) {
-        clearTimeout(state.chunkTimeoutId);
-        state.chunkTimeoutId = null;
+      if (state.chunkTimerId) {
+        clearTimeout(state.chunkTimerId);
+        state.chunkTimerId = null;
       }
-      if (state.speechFallbackId) {
-        clearTimeout(state.speechFallbackId);
-        state.speechFallbackId = null;
-      }
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-        }
-      } catch (e) {}
       state.isSpeaking = false;
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
     }
 
-    function speak(text, onEnd) {
-      const sessionId = state.speechSessionId;
+    function speakText(text, onDone) {
       if (!config.soundEnabled || !("speechSynthesis" in window)) {
-        state.isSpeaking = false;
-        if (onEnd) onEnd();
+        if (onDone) onDone();
         return;
       }
+      const sessionId = ++state.speechSessionId;
+      state.isSpeaking = true;
       try {
-        if (state.speechFallbackId) {
-          clearTimeout(state.speechFallbackId);
-          state.speechFallbackId = null;
-        }
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        utter.rate = 1.08;
+        utter.rate = 1.05;
         utter.pitch = 1.0;
-        utter.volume = 1.0;
-        state.isSpeaking = true;
-
-        let settled = false;
-        const finish = () => {
-          if (settled || sessionId !== state.speechSessionId) return;
-          settled = true;
-          if (state.speechFallbackId) {
-            clearTimeout(state.speechFallbackId);
-            state.speechFallbackId = null;
-          }
+        utter.onend = () => {
+          if (state.speechSessionId !== sessionId) return;
           state.isSpeaking = false;
-          if (onEnd) onEnd();
+          if (onDone) onDone();
         };
-
-        utter.onend = finish;
-        utter.onerror = finish;
+        utter.onerror = () => {
+          if (state.speechSessionId !== sessionId) return;
+          state.isSpeaking = false;
+          if (onDone) onDone();
+        };
         window.speechSynthesis.speak(utter);
-
-        // Safety fallback in case a mobile browser skips onend
-        const fallbackMs = Math.max(2200, text.length * 95);
-        state.speechFallbackId = setTimeout(finish, fallbackMs);
       } catch (e) {
         state.isSpeaking = false;
-        if (onEnd) onEnd();
+        if (onDone) onDone();
       }
     }
 
-    function getComboChunks(combo, structure, roundIndex) {
-      // Only apply mid-combo chunking to Original Structure Rounds 4, 5, and 6
-      if (structure !== "1") return [combo];
+    function getComboChunks(combo, roundIndex) {
+      if (config.structure !== "1") return [combo];
       const parts = combo.split(".").map(p => p.trim()).filter(Boolean);
-
-      // Round 4 (index 3): ATK - MOVE - ATK => [ATK. MOVE.] -> pause -> [ATK]
       if (roundIndex === 3 && parts.length >= 3) {
-        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+        // ATK - MOVE - ATK => [ATK. MOVE.] | [ATK]
+        return [parts.slice(0, 2).join(". ") + ".", parts.slice(2).join(". ")];
       }
-      // Round 5 (index 4): MOVE - ATK - MOVE - ATK => [MOVE. ATK.] -> pause -> [MOVE. ATK.]
       if (roundIndex === 4 && parts.length >= 4) {
-        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+        // MOVE - ATK - MOVE - ATK => [MOVE. ATK.] | [MOVE. ATK.]
+        return [parts.slice(0, 2).join(". ") + ".", parts.slice(2).join(". ")];
       }
-      // Round 6 (index 5): ATK - DEF - ATK - MOVE - ATK => [ATK. DEF.] -> pause -> [ATK. MOVE.] -> pause -> [ATK]
       if (roundIndex === 5 && parts.length >= 5) {
+        // ATK - DEF - ATK - MOVE - ATK => [ATK. DEF.] | [ATK. MOVE.] | [ATK]
         return [
-          `${parts[0]}. ${parts[1]}.`,
-          `${parts[2]}. ${parts[3]}.`,
+          parts.slice(0, 2).join(". ") + ".",
+          parts.slice(2, 4).join(". ") + ".",
           parts.slice(4).join(". ")
         ];
       }
       return [combo];
     }
 
-    function speakChunks(chunks, onAllDone) {
-      const sessionId = state.speechSessionId;
-      let idx = 0;
+    function speakChunks(chunks, onDone) {
+      if (!config.soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      const sessionId = ++state.speechSessionId;
+      state.isSpeaking = true;
 
-      const speakNext = () => {
-        if (
-          sessionId !== state.speechSessionId ||
-          !state.running ||
-          state.paused ||
-          state.phase !== "round"
-        ) {
+      const speakAt = (i) => {
+        if (state.speechSessionId !== sessionId) return;
+        if (i >= chunks.length) {
           state.isSpeaking = false;
+          if (onDone) onDone();
           return;
         }
-        if (idx >= chunks.length) {
-          state.isSpeaking = false;
-          if (onAllDone) onAllDone();
-          return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(chunks[i]);
+          utter.rate = 1.05;
+          utter.pitch = 1.0;
+          const next = () => {
+            if (state.speechSessionId !== sessionId) return;
+            if (i + 1 < chunks.length) {
+              state.chunkTimerId = setTimeout(() => {
+                state.chunkTimerId = null;
+                speakAt(i + 1);
+              }, CHUNK_PAUSE_MS);
+            } else {
+              state.isSpeaking = false;
+              if (onDone) onDone();
+            }
+          };
+          utter.onend = next;
+          utter.onerror = next;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          next();
         }
-        const chunkText = chunks[idx];
-        const isLast = idx === chunks.length - 1;
-        idx += 1;
-
-        speak(chunkText, () => {
-          if (
-            sessionId !== state.speechSessionId ||
-            !state.running ||
-            state.paused ||
-            state.phase !== "round"
-          ) {
-            state.isSpeaking = false;
-            return;
-          }
-          if (isLast) {
-            state.isSpeaking = false;
-            if (onAllDone) onAllDone();
-          } else {
-            state.isSpeaking = true;
-            state.chunkTimeoutId = setTimeout(() => {
-              state.chunkTimeoutId = null;
-              speakNext();
-            }, CHUNK_PAUSE_MS);
-          }
-        });
       };
 
-      speakNext();
+      speakAt(0);
     }
 
     // =========================================================================
-    // SCREEN WAKE LOCK API
+    // WAKE LOCK
     // =========================================================================
     async function requestWakeLock() {
       if (!("wakeLock" in navigator)) return;
@@ -1573,101 +1539,66 @@
         state.wakeLock.addEventListener("release", () => {
           wakeIndicator.classList.add("hidden");
         });
-      } catch (e) {
-        wakeIndicator.classList.add("hidden");
-      }
+      } catch (e) {}
     }
 
-    async function releaseWakeLock() {
-      try {
-        if (state.wakeLock) {
-          await state.wakeLock.release();
-          state.wakeLock = null;
-        }
-      } catch (e) {}
+    function releaseWakeLock() {
+      if (state.wakeLock) {
+        try { state.wakeLock.release(); } catch (e) {}
+        state.wakeLock = null;
+      }
       wakeIndicator.classList.add("hidden");
     }
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && state.running && !state.paused) {
-        requestWakeLock();
-      }
-    });
-
     // =========================================================================
-    // ROUND BUILDER & TIMING ESTIMATOR
+    // ROUND BUILDER & TIMING HELPERS
     // =========================================================================
     function buildRounds(discipline, structure) {
-      const baseRounds = WORKOUTS[discipline];
-      if (structure === "1") {
-        return baseRounds;
-      }
-      const poolMovement = [
-        ...baseRounds[0].combos,
-        ...baseRounds[1].combos,
-        ...baseRounds[2].combos
-      ];
-      const poolDefAtk = [
-        ...DEF_ATK_COMBOS[discipline],
-        ...ATK_DEF_COMBOS[discipline]
-      ];
+      const base = WORKOUTS[discipline];
+      if (structure === "1") return base;
+      const movementPool = [...base[0].combos, ...base[1].combos, ...base[2].combos];
+      const defAtkPool = [...DEF_ATK_COMBOS[discipline], ...ATK_DEF_COMBOS[discipline]];
       return [
-        baseRounds[0],
-        baseRounds[1],
-        baseRounds[2],
+        base[0],
+        base[1],
+        base[2],
         { name: "Round 4: DEF - ATK", combos: DEF_ATK_COMBOS[discipline] },
         { name: "Round 5: ATK - DEF", combos: ATK_DEF_COMBOS[discipline] },
-        {
-          name: "Round 6: Alternating - Movement & Defense",
-          alternatingPools: [poolMovement, poolDefAtk]
-        }
+        { name: "Round 6: Alternating - Movement & Defense", alternatingPools: [movementPool, defAtkPool] }
       ];
     }
 
-    function estimateExecutionTimeMs(combo) {
-      const parts = combo
-        .replace(/\./g, ",")
-        .split(",")
-        .map(p => p.trim())
-        .filter(Boolean);
-      const actionCount = parts.length;
+    function estimateExecutionMs(combo) {
+      const parts = combo.replace(/\./g, ",").split(",").map(p => p.trim()).filter(Boolean);
       const lower = combo.toLowerCase();
       let bonus = 0;
-      for (const kw of ACTION_KEYWORDS) {
-        if (lower.includes(kw)) bonus += 0.35;
-      }
-      const durationSec = (2.0 + actionCount * 0.75 + bonus) * config.pace;
-      return Math.round(durationSec * 1000);
+      ACTION_KEYWORDS.forEach(k => {
+        if (lower.includes(k)) bonus += 0.35;
+      });
+      const seconds = (2.0 + parts.length * 0.75 + bonus) * config.pace;
+      return Math.round(seconds * 1000);
     }
 
-    function formatMMSS(ms) {
+    function formatTime(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${m}:${s}`;
     }
 
-    // =========================================================================
-    // UI UPDATERS
-    // =========================================================================
-    function setPhaseStyle(phase) {
-      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider shrink-0 border";
-      if (phase === "prep") {
-        phaseBadge.textContent = "PREP";
-        phaseBadge.classList.add("bg-emerald-500/15", "text-emerald-400", "border-emerald-500/30");
-        timerRingProgress.setAttribute("stroke", "#10b981");
-        timerSublabel.textContent = "Starting Soon";
-      } else if (phase === "round") {
-        phaseBadge.textContent = `R${state.roundIndex + 1} / ${state.rounds.length}`;
-        phaseBadge.classList.add("bg-red-500/15", "text-red-400", "border-red-500/30");
-        timerRingProgress.setAttribute("stroke", "#ef4444");
-        timerSublabel.textContent = "Active Round";
-      } else {
-        phaseBadge.textContent = "REST";
-        phaseBadge.classList.add("bg-amber-500/15", "text-amber-400", "border-amber-500/30");
-        timerRingProgress.setAttribute("stroke", "#f59e0b");
-        timerSublabel.textContent = "Recover";
-      }
+    function showScreen(screen) {
+      setupScreen.classList.add("hidden");
+      workoutScreen.classList.add("hidden");
+      completeScreen.classList.add("hidden");
+      screen.classList.remove("hidden");
+    }
+
+    function updateRing(strokeColor) {
+      const totalMs = state.phaseTotalSeconds * 1000;
+      const progress = totalMs > 0 ? Math.max(0, Math.min(1, state.phaseRemainingMs / totalMs)) : 0;
+      timerRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+      if (strokeColor) timerRingProgress.style.stroke = strokeColor;
+      timerDisplay.textContent = formatTime(state.phaseRemainingMs);
     }
 
     function renderHistory() {
@@ -1677,236 +1608,220 @@
       }
       historyList.innerHTML = state.history
         .slice(0, 3)
-        .map(item => {
-          const tagHtml = item.tag
-            ? `<span class="text-amber-400/90 font-bold mr-1">[${item.tag}]</span>`
-            : "";
-          return `<li class="truncate flex items-center gap-1.5 text-zinc-400">
-            <span class="text-[10px] font-bold text-zinc-600 shrink-0">#${item.num}</span>
-            <span class="truncate">${tagHtml}${item.text}</span>
-          </li>`;
-        })
+        .map(item => `<li class="truncate"><span class="text-zinc-500 font-bold">#${item.num}</span> ${item.text}</li>`)
         .join("");
     }
 
-    function updateTimerUI() {
-      timerDisplay.textContent = formatMMSS(state.phaseRemainingMs);
-      const totalMs = Math.max(1, state.phaseTotalSeconds * 1000);
-      const fraction = Math.max(0, Math.min(1, state.phaseRemainingMs / totalMs));
-      const offset = RING_CIRCUMFERENCE * (1 - fraction);
-      timerRingProgress.style.strokeDashoffset = offset;
+    function popCallout() {
+      comboDisplay.classList.remove("callout-pop");
+      void comboDisplay.offsetWidth;
+      comboDisplay.classList.add("callout-pop");
     }
 
-    function triggerComboPop(text, tag) {
+    // =========================================================================
+    // PHASE TRANSITIONS & COMBO CALLING
+    // =========================================================================
+    function startPrep() {
+      state.phase = "prep";
+      state.phaseTotalSeconds = PREP_SECONDS;
+      state.phaseRemainingMs = PREP_SECONDS * 1000;
+      state.tenSecWarned = false;
+      phaseBadge.textContent = "PREP";
+      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0";
+      roundTitle.textContent = "Get Ready";
+      timerSublabel.textContent = "Starting Soon";
+      altTag.classList.add("hidden");
+      upNextDisplay.classList.add("hidden");
+      comboDisplay.textContent = "Get Ready!";
+      updateRing("#10b981");
+      speakText("Get ready. Workout starts in 5 seconds.");
+    }
+
+    function startRound(index) {
+      state.phase = "round";
+      state.roundIndex = index;
+      state.roundComboCount = 0;
+      state.lastCombo = null;
+      state.altPoolIndex = 0;
+      state.phaseTotalSeconds = config.roundSeconds;
+      state.phaseRemainingMs = config.roundSeconds * 1000;
+      state.nextCallDelayMs = 1500;
+      const r = state.rounds[index];
+      phaseBadge.textContent = `R${index + 1}/${state.rounds.length}`;
+      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30 shrink-0";
+      roundTitle.textContent = r.name;
+      timerSublabel.textContent = "Work";
+      altTag.classList.add("hidden");
+      upNextDisplay.classList.add("hidden");
+      comboDisplay.textContent = r.name;
+      popCallout();
+      updateRing("#ef4444");
+      playBell(1);
+      speakText(r.name, () => {
+        state.nextCallDelayMs = 600;
+      });
+    }
+
+    function startRest(nextRoundIndex) {
+      state.phase = "rest";
+      state.phaseTotalSeconds = REST_SECONDS;
+      state.phaseRemainingMs = REST_SECONDS * 1000;
+      state.tenSecWarned = false;
+      const nextRound = state.rounds[nextRoundIndex];
+      phaseBadge.textContent = "REST";
+      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0";
+      roundTitle.textContent = `Rest (${REST_SECONDS}s)`;
+      timerSublabel.textContent = "Recover";
+      altTag.classList.add("hidden");
+      comboDisplay.textContent = `End of Round ${nextRoundIndex}`;
+      upNextDisplay.textContent = `Up next: ${nextRound.name}`;
+      upNextDisplay.classList.remove("hidden");
+      popCallout();
+      updateRing("#f59e0b");
+      playBell(2);
+      speakText(`End of round ${nextRoundIndex}. Rest for one minute.`);
+    }
+
+    function finishWorkout() {
+      cancelSpeech();
+      state.running = false;
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      releaseWakeLock();
+      playBell(3);
+      speakText("Workout complete. Great work.");
+
+      document.getElementById("summary-style").textContent = STYLE_LABELS[config.style];
+      document.getElementById("summary-structure").textContent = config.structure === "1" ? "Original" : "Movement + Def/Atk";
+      document.getElementById("summary-rounds").textContent = `${state.rounds.length} × ${config.roundSeconds / 60} min`;
+      document.getElementById("summary-combos").textContent = String(state.comboCount);
+      showScreen(completeScreen);
+    }
+
+    function callNextCombo() {
+      const r = state.rounds[state.roundIndex];
+      let pool;
+      let tag = null;
+      if (r.alternatingPools) {
+        pool = r.alternatingPools[state.altPoolIndex];
+        tag = state.altPoolIndex === 0 ? "R1–3" : "R4–5";
+        state.altPoolIndex = 1 - state.altPoolIndex;
+      } else {
+        pool = r.combos;
+      }
+
+      const choices = pool.filter(c => c !== state.lastCombo);
+      const combo = choices[Math.floor(Math.random() * choices.length)];
+      state.lastCombo = combo;
+      state.comboCount += 1;
+      state.roundComboCount += 1;
+
+      const chunks = getComboChunks(combo, state.roundIndex);
+      const displayText = chunks.length > 1 ? chunks.join(" | ") : combo;
+
       if (tag) {
         altTag.textContent = tag;
         altTag.classList.remove("hidden");
       } else {
         altTag.classList.add("hidden");
       }
-      comboDisplay.textContent = text;
-      comboDisplay.classList.remove("callout-pop");
-      void comboDisplay.offsetWidth; // trigger reflow
-      comboDisplay.classList.add("callout-pop");
-    }
+      comboCounter.textContent = `#${state.roundComboCount}`;
+      comboDisplay.textContent = displayText;
+      popCallout();
 
-    // =========================================================================
-    // WORKOUT ENGINE
-    // =========================================================================
-    function startWorkout() {
-      unlockAudio();
-      requestWakeLock();
-
-      state.rounds = buildRounds(config.style, config.structure);
-      state.running = true;
-      state.paused = false;
-      state.roundIndex = 0;
-      state.comboCount = 0;
-      state.roundComboCount = 0;
-      state.lastCombo = null;
-      state.altPoolIndex = 0;
-      state.history = [];
-      state.nextCallDelayMs = 0;
-      state.isSpeaking = false;
-
-      pauseBtnText.textContent = "Pause";
-      comboCounter.textContent = "#0";
+      state.history.unshift({ num: state.roundComboCount, text: tag ? `[${tag}] ${displayText}` : displayText });
       renderHistory();
 
-      setupScreen.classList.add("hidden");
-      completeScreen.classList.add("hidden");
-      workoutScreen.classList.remove("hidden");
-
-      enterPrep();
-      state.lastTickTime = performance.now();
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      state.rafId = requestAnimationFrame(loop);
-    }
-
-    function enterPrep() {
-      state.phase = "prep";
-      state.phaseTotalSeconds = PREP_SECONDS;
-      state.phaseRemainingMs = PREP_SECONDS * 1000;
-      setPhaseStyle("prep");
-      roundTitle.textContent = state.rounds[0].name;
-      upNextDisplay.classList.add("hidden");
-      triggerComboPop("Get Ready!", null);
-      speak("Get ready. Workout starts in 5 seconds.");
-      updateTimerUI();
-    }
-
-    function enterRound(index) {
-      state.roundIndex = index;
-      state.phase = "round";
-      state.phaseTotalSeconds = config.roundSeconds;
-      state.phaseRemainingMs = config.roundSeconds * 1000;
-      state.roundComboCount = 0;
-      state.lastCombo = null;
-      state.altPoolIndex = 0;
-      state.nextCallDelayMs = 0;
-
-      const rd = state.rounds[index];
-      setPhaseStyle("round");
-      roundTitle.textContent = rd.name;
-      upNextDisplay.classList.add("hidden");
-      triggerComboPop(rd.name, null);
-      ringBell(1);
-      updateTimerUI();
-
-      // Announce round name, then call first combo shortly after
-      speak(rd.name, () => {
-        if (state.running && state.phase === "round" && !state.paused) {
-          state.nextCallDelayMs = 600;
-        }
-      });
-    }
-
-    function enterRest() {
-      state.phase = "rest";
-      state.phaseTotalSeconds = REST_SECONDS;
-      state.phaseRemainingMs = REST_SECONDS * 1000;
-      state.tenSecWarned = false;
-      setPhaseStyle("rest");
-      roundTitle.textContent = "Rest Period";
-      const nextRound = state.rounds[state.roundIndex + 1];
-      upNextDisplay.textContent = `Up next: ${nextRound.name}`;
-      upNextDisplay.classList.remove("hidden");
-      triggerComboPop("REST — Catch Your Breath", null);
-      ringBell(2);
-      speak(`End of round ${state.roundIndex + 1}. Rest for one minute.`);
-      updateTimerUI();
-    }
-
-    function finishWorkout() {
-      state.running = false;
-      state.paused = false;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
-      cancelSpeech();
-      ringBell(3);
-      speak("Workout complete. Great work.");
-      releaseWakeLock();
-
-      document.getElementById("summary-style").textContent = STYLE_LABELS[config.style];
-      document.getElementById("summary-structure").textContent =
-        config.structure === "1" ? "Original (6 Rounds)" : "Movement + DEF/ATK (6 Rounds)";
-      document.getElementById("summary-rounds").textContent = `${state.rounds.length} × ${config.roundSeconds / 60} min`;
-      document.getElementById("summary-combos").textContent = String(state.comboCount);
-
-      workoutScreen.classList.add("hidden");
-      completeScreen.classList.remove("hidden");
-    }
-
-    function callNextCombo() {
-      const rd = state.rounds[state.roundIndex];
-      let activePool = rd.combos;
-      let tag = null;
-
-      if (rd.alternatingPools) {
-        activePool = rd.alternatingPools[state.altPoolIndex];
-        tag = state.altPoolIndex === 0 ? "R1-3" : "R4-5";
-        state.altPoolIndex = 1 - state.altPoolIndex;
+      const pauseMs = estimateExecutionMs(combo);
+      if (chunks.length > 1) {
+        speakChunks(chunks, () => {
+          state.nextCallDelayMs = pauseMs;
+        });
+      } else {
+        speakText(combo, () => {
+          state.nextCallDelayMs = pauseMs;
+        });
       }
-
-      const choices = activePool.filter(c => c !== state.lastCombo);
-      const combo = choices[Math.floor(Math.random() * choices.length)];
-      state.lastCombo = combo;
-      state.comboCount += 1;
-      state.roundComboCount += 1;
-
-      comboCounter.textContent = `#${state.comboCount}`;
-      const chunks = getComboChunks(combo, config.structure, state.roundIndex);
-      const displayCombo = chunks.length > 1 ? chunks.join("  |  ") : combo;
-
-      triggerComboPop(displayCombo, tag);
-      state.history.unshift({ num: state.comboCount, text: displayCombo, tag });
-      renderHistory();
-
-      speakChunks(chunks, () => {
-        if (state.running && state.phase === "round" && !state.paused) {
-          state.nextCallDelayMs = estimateExecutionTimeMs(combo);
-        }
-      });
+      // Fallback delay in case TTS callbacks fail on mobile
+      state.nextCallDelayMs = pauseMs + 4000;
     }
 
-    function loop(now) {
+    // =========================================================================
+    // MAIN LOOP
+    // =========================================================================
+    function tick(now) {
       if (!state.running) return;
-      const dt = Math.min(250, now - state.lastTickTime);
+      const dt = Math.min(250, Math.max(0, now - state.lastTickTime));
       state.lastTickTime = now;
 
       if (!state.paused) {
         state.phaseRemainingMs -= dt;
-        updateTimerUI();
 
-        if (state.phase === "prep") {
-          if (state.phaseRemainingMs <= 0) {
-            enterRound(0);
+        if (state.phase === "rest" && !state.tenSecWarned && state.phaseRemainingMs <= 10000 && state.phaseRemainingMs > 0) {
+          state.tenSecWarned = true;
+          speakText("Ten seconds.");
+        }
+
+        if (state.phase === "round" && !state.isSpeaking && state.phaseRemainingMs > 3000) {
+          state.nextCallDelayMs -= dt;
+          if (state.nextCallDelayMs <= 0) {
+            callNextCombo();
           }
-        } else if (state.phase === "round") {
-          if (state.phaseRemainingMs <= 0) {
+        }
+
+        if (state.phaseRemainingMs <= 0) {
+          cancelSpeech();
+          if (state.phase === "prep") {
+            startRound(0);
+          } else if (state.phase === "round") {
             if (state.roundIndex + 1 < state.rounds.length) {
-              enterRest();
+              startRest(state.roundIndex + 1);
             } else {
               finishWorkout();
               return;
             }
-          } else if (state.phaseRemainingMs > 3000 && !state.isSpeaking) {
-            state.nextCallDelayMs -= dt;
-            if (state.nextCallDelayMs <= 0) {
-              callNextCombo();
-            }
-          }
-        } else if (state.phase === "rest") {
-          if (!state.tenSecWarned && state.phaseRemainingMs <= 10500 && state.phaseRemainingMs > 0) {
-            state.tenSecWarned = true;
-            speak("Ten seconds.");
-          }
-          if (state.phaseRemainingMs <= 0) {
-            enterRound(state.roundIndex + 1);
+          } else if (state.phase === "rest") {
+            startRound(state.roundIndex + 1);
           }
         }
+
+        updateRing();
       }
 
-      state.rafId = requestAnimationFrame(loop);
+      state.rafId = requestAnimationFrame(tick);
     }
 
     // =========================================================================
     // WORKOUT CONTROLS
     // =========================================================================
-    startBtn.addEventListener("click", startWorkout);
+    startBtn.addEventListener("click", () => {
+      unlockAudio();
+      requestWakeLock();
+      state.rounds = buildRounds(config.style, config.structure);
+      state.roundIndex = 0;
+      state.comboCount = 0;
+      state.roundComboCount = 0;
+      state.history = [];
+      state.running = true;
+      state.paused = false;
+      pauseBtnText.textContent = "Pause";
+      comboCounter.textContent = "#0";
+      renderHistory();
+      showScreen(workoutScreen);
+      startPrep();
+      state.lastTickTime = performance.now();
+      state.rafId = requestAnimationFrame(tick);
+    });
 
     pauseBtn.addEventListener("click", () => {
       if (!state.running) return;
       state.paused = !state.paused;
+      pauseBtnText.textContent = state.paused ? "Resume" : "Pause";
       if (state.paused) {
-        pauseBtnText.textContent = "Resume";
-        timerSublabel.textContent = "Paused";
         cancelSpeech();
+        timerSublabel.textContent = "Paused";
       } else {
-        pauseBtnText.textContent = "Pause";
-        timerSublabel.textContent =
-          state.phase === "round" ? "Active Round" : state.phase === "rest" ? "Recover" : "Starting Soon";
         state.lastTickTime = performance.now();
-        requestWakeLock();
+        timerSublabel.textContent = state.phase === "round" ? "Work" : state.phase === "rest" ? "Recover" : "Starting Soon";
       }
     });
 
@@ -1914,32 +1829,29 @@
       if (!state.running) return;
       cancelSpeech();
       if (state.phase === "prep") {
-        enterRound(0);
+        startRound(0);
       } else if (state.phase === "round") {
         if (state.roundIndex + 1 < state.rounds.length) {
-          enterRest();
+          startRest(state.roundIndex + 1);
         } else {
           finishWorkout();
         }
       } else if (state.phase === "rest") {
-        enterRound(state.roundIndex + 1);
+        startRound(state.roundIndex + 1);
       }
     });
 
     stopBtn.addEventListener("click", () => {
+      cancelSpeech();
       state.running = false;
       state.paused = false;
       if (state.rafId) cancelAnimationFrame(state.rafId);
-      cancelSpeech();
       releaseWakeLock();
-      workoutScreen.classList.add("hidden");
-      completeScreen.classList.add("hidden");
-      setupScreen.classList.remove("hidden");
+      showScreen(setupScreen);
     });
 
     backToSetupBtn.addEventListener("click", () => {
-      completeScreen.classList.add("hidden");
-      setupScreen.classList.remove("hidden");
+      showScreen(setupScreen);
     });
   </script>
 </body>
