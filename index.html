@@ -137,9 +137,9 @@
         <div class="space-y-2">
           <label class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Callout Pace</label>
           <div class="grid grid-cols-3 gap-1.5" id="pace-selector">
-            <button type="button" data-pace="0.8" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">0.8x<br/><span class="font-normal text-[9px]">Fast</span></button>
-            <button type="button" data-pace="1.0" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-red-500/10 border-red-500 text-white">1.0x<br/><span class="font-normal text-[9px]">Norm</span></button>
-            <button type="button" data-pace="1.3" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">1.3x<br/><span class="font-normal text-[9px]">Slow</span></button>
+            <button type="button" data-pace="0.5" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">0.5x<br/><span class="font-normal text-[9px]">Fast</span></button>
+            <button type="button" data-pace="0.75" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-red-500/10 border-red-500 text-white">0.75x<br/><span class="font-normal text-[9px]">Reg</span></button>
+            <button type="button" data-pace="1.0" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">1.0x<br/><span class="font-normal text-[9px]">Slow</span></button>
           </div>
         </div>
       </div>
@@ -1231,12 +1231,13 @@
     const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // 339.292
     const REST_SECONDS = 60;
     const PREP_SECONDS = 5;
+    const CHUNK_PAUSE_MS = 550; // Short processing pause between chunks in R4-R6
 
     const config = {
       style: "boxing",
       structure: "1",
       roundSeconds: 180,
-      pace: 1.0,
+      pace: 0.75,
       soundEnabled: true
     };
 
@@ -1257,6 +1258,9 @@
       history: [],
       nextCallDelayMs: 0,
       isSpeaking: false,
+      chunkTimeoutId: null,
+      speechFallbackId: null,
+      speechSessionId: 0,
       rafId: null,
       wakeLock: null
     };
@@ -1424,6 +1428,15 @@
     }
 
     function cancelSpeech() {
+      state.speechSessionId += 1;
+      if (state.chunkTimeoutId) {
+        clearTimeout(state.chunkTimeoutId);
+        state.chunkTimeoutId = null;
+      }
+      if (state.speechFallbackId) {
+        clearTimeout(state.speechFallbackId);
+        state.speechFallbackId = null;
+      }
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
@@ -1433,12 +1446,17 @@
     }
 
     function speak(text, onEnd) {
+      const sessionId = state.speechSessionId;
       if (!config.soundEnabled || !("speechSynthesis" in window)) {
         state.isSpeaking = false;
         if (onEnd) onEnd();
         return;
       }
       try {
+        if (state.speechFallbackId) {
+          clearTimeout(state.speechFallbackId);
+          state.speechFallbackId = null;
+        }
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.rate = 1.08;
@@ -1448,8 +1466,12 @@
 
         let settled = false;
         const finish = () => {
-          if (settled) return;
+          if (settled || sessionId !== state.speechSessionId) return;
           settled = true;
+          if (state.speechFallbackId) {
+            clearTimeout(state.speechFallbackId);
+            state.speechFallbackId = null;
+          }
           state.isSpeaking = false;
           if (onEnd) onEnd();
         };
@@ -1459,12 +1481,85 @@
         window.speechSynthesis.speak(utter);
 
         // Safety fallback in case a mobile browser skips onend
-        const fallbackMs = Math.max(2500, text.length * 95);
-        setTimeout(finish, fallbackMs);
+        const fallbackMs = Math.max(2200, text.length * 95);
+        state.speechFallbackId = setTimeout(finish, fallbackMs);
       } catch (e) {
         state.isSpeaking = false;
         if (onEnd) onEnd();
       }
+    }
+
+    function getComboChunks(combo, structure, roundIndex) {
+      // Only apply mid-combo chunking to Original Structure Rounds 4, 5, and 6
+      if (structure !== "1") return [combo];
+      const parts = combo.split(".").map(p => p.trim()).filter(Boolean);
+
+      // Round 4 (index 3): ATK - MOVE - ATK => [ATK. MOVE.] -> pause -> [ATK]
+      if (roundIndex === 3 && parts.length >= 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      // Round 5 (index 4): MOVE - ATK - MOVE - ATK => [MOVE. ATK.] -> pause -> [MOVE. ATK.]
+      if (roundIndex === 4 && parts.length >= 4) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      // Round 6 (index 5): ATK - DEF - ATK - MOVE - ATK => [ATK. DEF.] -> pause -> [ATK. MOVE.] -> pause -> [ATK]
+      if (roundIndex === 5 && parts.length >= 5) {
+        return [
+          `${parts[0]}. ${parts[1]}.`,
+          `${parts[2]}. ${parts[3]}.`,
+          parts.slice(4).join(". ")
+        ];
+      }
+      return [combo];
+    }
+
+    function speakChunks(chunks, onAllDone) {
+      const sessionId = state.speechSessionId;
+      let idx = 0;
+
+      const speakNext = () => {
+        if (
+          sessionId !== state.speechSessionId ||
+          !state.running ||
+          state.paused ||
+          state.phase !== "round"
+        ) {
+          state.isSpeaking = false;
+          return;
+        }
+        if (idx >= chunks.length) {
+          state.isSpeaking = false;
+          if (onAllDone) onAllDone();
+          return;
+        }
+        const chunkText = chunks[idx];
+        const isLast = idx === chunks.length - 1;
+        idx += 1;
+
+        speak(chunkText, () => {
+          if (
+            sessionId !== state.speechSessionId ||
+            !state.running ||
+            state.paused ||
+            state.phase !== "round"
+          ) {
+            state.isSpeaking = false;
+            return;
+          }
+          if (isLast) {
+            state.isSpeaking = false;
+            if (onAllDone) onAllDone();
+          } else {
+            state.isSpeaking = true;
+            state.chunkTimeoutId = setTimeout(() => {
+              state.chunkTimeoutId = null;
+              speakNext();
+            }, CHUNK_PAUSE_MS);
+          }
+        });
+      };
+
+      speakNext();
     }
 
     // =========================================================================
@@ -1739,11 +1834,14 @@
       state.roundComboCount += 1;
 
       comboCounter.textContent = `#${state.comboCount}`;
-      triggerComboPop(combo, tag);
-      state.history.unshift({ num: state.comboCount, text: combo, tag });
+      const chunks = getComboChunks(combo, config.structure, state.roundIndex);
+      const displayCombo = chunks.length > 1 ? chunks.join("  |  ") : combo;
+
+      triggerComboPop(displayCombo, tag);
+      state.history.unshift({ num: state.comboCount, text: displayCombo, tag });
       renderHistory();
 
-      speak(combo, () => {
+      speakChunks(chunks, () => {
         if (state.running && state.phase === "round" && !state.paused) {
           state.nextCallDelayMs = estimateExecutionTimeMs(combo);
         }
