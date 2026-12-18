@@ -1377,6 +1377,25 @@
     // AUDIO: WEB AUDIO BOXING BELL + SPEECH SYNTHESIS
     // =========================================================================
     let activeUtterance = null; // Prevents iOS Safari from garbage-collecting active speech
+    let speechWatchdogId = null;
+
+    function getPreferredVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      return (
+        voices.find(v => v.lang === "en-US" && v.localService) ||
+        voices.find(v => v.lang.startsWith("en-US")) ||
+        voices.find(v => v.lang.startsWith("en")) ||
+        null
+      );
+    }
+
+    function clearSpeechWatchdog() {
+      if (speechWatchdogId) {
+        clearTimeout(speechWatchdogId);
+        speechWatchdogId = null;
+      }
+    }
 
     function unlockAudio() {
       try {
@@ -1402,11 +1421,8 @@
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
-          // Warm up iOS speechSynthesis without calling cancel() right before speak()
-          const warmup = new SpeechSynthesisUtterance(" ");
-          warmup.volume = 0.01;
-          warmup.rate = 2;
-          window.speechSynthesis.speak(warmup);
+          // Trigger voice list load on iOS Safari without queuing a blank utterance
+          window.speechSynthesis.getVoices();
         } catch (e) {}
       }
     }
@@ -1436,6 +1452,7 @@
 
     function cancelSpeech() {
       state.speechSessionId += 1;
+      clearSpeechWatchdog();
       if (state.chunkTimerId) {
         clearTimeout(state.chunkTimerId);
         state.chunkTimerId = null;
@@ -1445,6 +1462,47 @@
         try {
           window.speechSynthesis.cancel();
         } catch (e) {}
+      }
+    }
+
+    function speakText(text, onDone) {
+      if (!config.soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      const sessionId = ++state.speechSessionId;
+      clearSpeechWatchdog();
+      state.isSpeaking = true;
+
+      const finish = () => {
+        if (state.speechSessionId !== sessionId) return;
+        clearSpeechWatchdog();
+        activeUtterance = null;
+        state.isSpeaking = false;
+        if (onDone) onDone();
+      };
+
+      try {
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = getPreferredVoice();
+        if (voice) utter.voice = voice;
+        activeUtterance = utter;
+        utter.lang = "en-US";
+        utter.rate = 1.0;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+        utter.onend = finish;
+        utter.onerror = finish;
+        window.speechSynthesis.speak(utter);
+
+        // Safety watchdog in case iOS Safari drops the onend event
+        const maxMs = Math.max(3500, text.length * 95);
+        speechWatchdogId = setTimeout(finish, maxMs);
+      } catch (e) {
+        finish();
       }
     }
 
@@ -1513,44 +1571,52 @@
         return;
       }
       const sessionId = ++state.speechSessionId;
+      clearSpeechWatchdog();
       state.isSpeaking = true;
 
       const speakAt = (i) => {
         if (state.speechSessionId !== sessionId) return;
         if (i >= chunks.length) {
+          clearSpeechWatchdog();
           activeUtterance = null;
           state.isSpeaking = false;
           if (onDone) onDone();
           return;
         }
+        const next = () => {
+          if (state.speechSessionId !== sessionId) return;
+          clearSpeechWatchdog();
+          if (i + 1 < chunks.length) {
+            state.chunkTimerId = setTimeout(() => {
+              state.chunkTimerId = null;
+              speakAt(i + 1);
+            }, CHUNK_PAUSE_MS);
+          } else {
+            activeUtterance = null;
+            state.isSpeaking = false;
+            if (onDone) onDone();
+          }
+        };
         try {
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
           const utter = new SpeechSynthesisUtterance(chunks[i]);
+          const voice = getPreferredVoice();
+          if (voice) utter.voice = voice;
           activeUtterance = utter;
           utter.lang = "en-US";
-          utter.rate = 1.05;
+          utter.rate = 1.0;
           utter.pitch = 1.0;
           utter.volume = 1.0;
-          const next = () => {
-            if (state.speechSessionId !== sessionId) return;
-            if (i + 1 < chunks.length) {
-              state.chunkTimerId = setTimeout(() => {
-                state.chunkTimerId = null;
-                speakAt(i + 1);
-              }, CHUNK_PAUSE_MS);
-            } else {
-              activeUtterance = null;
-              state.isSpeaking = false;
-              if (onDone) onDone();
-            }
-          };
           utter.onend = next;
           utter.onerror = next;
           window.speechSynthesis.speak(utter);
+
+          // Safety watchdog per chunk in case iOS Safari drops onend
+          const maxMs = Math.max(3000, chunks[i].length * 95);
+          speechWatchdogId = setTimeout(next, maxMs);
         } catch (e) {
-          activeUtterance = null;
           next();
         }
       };
