@@ -1,264 +1,224 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#09090b" />
-  <title>Heavy Bag Timer & Combo Caller</title>
+  <title>Heavy Bag Workout Timer & Combo Caller</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #09090b;
-      color: #f4f4f5;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
     }
-
-    /* Smooth ring transition */
-    #timer-ring-progress {
-      transition: stroke-dashoffset 0.25s linear, stroke 0.35s ease;
-    }
-
-    /* Subtle pulse for active callout */
-    @keyframes calloutPop {
-      0% { transform: scale(0.96); opacity: 0.65; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .callout-pop {
-      animation: calloutPop 0.22s ease-out forwards;
-    }
-
-    /* Hide scrollbar cleanly on setup screen if needed */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center selection:bg-red-500/30">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between selection:bg-rose-500/30">
 
   <!-- Main App Container -->
-  <main class="w-full max-w-md min-h-screen sm:min-h-0 sm:my-6 sm:rounded-3xl bg-zinc-950 sm:bg-zinc-900/70 sm:border sm:border-zinc-800/80 sm:shadow-2xl flex flex-col overflow-hidden relative">
+  <div class="w-full max-w-md mx-auto flex-1 flex flex-col p-4 sm:p-5">
 
-    <!-- ==================== SETUP SCREEN ==================== -->
-    <section id="setup-screen" class="flex-1 flex flex-col p-5 pb-8 gap-5 overflow-y-auto no-scrollbar">
-      <!-- Header -->
-      <header class="flex items-center justify-between pt-1">
+    <!-- Header -->
+    <header class="flex items-center justify-between pb-4 border-b border-slate-800/80">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
+          </svg>
+        </div>
         <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/25 text-red-400 text-[11px] font-bold uppercase tracking-wider mb-1.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
-            Bagwork Coach
-          </div>
-          <h1 class="text-2xl font-black tracking-tight text-white">Heavy Bag Timer</h1>
-        </div>
-        <button id="toggle-sound-btn" type="button" aria-label="Toggle Sound" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-semibold text-emerald-400 active:scale-95 transition">
-          <svg id="sound-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
-          </svg>
-          <svg id="sound-icon-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6" />
-          </svg>
-          <span id="sound-label">Voice On</span>
-        </button>
-      </header>
-
-      <!-- 1. Combat Style -->
-      <div class="space-y-2.5">
-        <label class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Combat Style</label>
-        <div class="grid grid-cols-2 gap-2.5" id="style-selector">
-          <button type="button" data-style="boxing" class="style-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-red-500/10 border-red-500 text-white">
-            <div class="text-sm font-extrabold">Boxing</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5 leading-tight">Head movement, pivots & sharp hands</div>
-          </button>
-          <button type="button" data-style="muay_thai" class="style-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-zinc-900 border-zinc-800 text-zinc-300">
-            <div class="text-sm font-extrabold">Muay Thai / KB</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5 leading-tight">Teeps, knees, elbows & catches</div>
-          </button>
-          <button type="button" data-style="japanese_kickboxing" class="style-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-zinc-900 border-zinc-800 text-zinc-300">
-            <div class="text-sm font-extrabold">Japanese KB</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5 leading-tight">Calf kicks, liver hooks & shell</div>
-          </button>
-          <button type="button" data-style="dutch_kickboxing" class="style-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-zinc-900 border-zinc-800 text-zinc-300">
-            <div class="text-sm font-extrabold">Dutch KB</div>
-            <div class="text-[11px] text-zinc-400 mt-0.5 leading-tight">Fast hands & heavy low kicks</div>
-          </button>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">BAGWORK TIMER</h1>
+          <p class="text-[11px] font-medium text-slate-400 mt-0.5">Voice Combo Caller</p>
         </div>
       </div>
 
-      <!-- 2. 6-Round Structure -->
-      <div class="space-y-2.5">
-        <label class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">6-Round Structure</label>
-        <div class="grid grid-cols-1 gap-2.5" id="structure-selector">
-          <button type="button" data-structure="1" class="structure-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-red-500/10 border-red-500 text-white">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-extrabold">1. Original</span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800/80 text-zinc-300">6 Rounds</span>
-            </div>
-            <div class="text-[11px] text-zinc-400 mt-1 leading-snug">
-              Step In · Step Out · Sideways · ATK-MOVE-ATK · MOVE-ATK-MOVE-ATK · ATK-DEF-ATK-MOVE-ATK
-            </div>
+      <button id="toggleSoundBtn" type="button"
+        class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400 hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5">
+        <span id="soundDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="soundLabel">Voice On</span>
+      </button>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <main id="setupView" class="flex-1 flex flex-col gap-5 py-5">
+
+      <!-- Combat Style -->
+      <section>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">1. Combat Style</label>
+        <div class="grid grid-cols-2 gap-2.5" id="styleGroup">
+          <button type="button" data-style="boxing"
+            class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-rose-500/15 border-rose-500 text-white shadow-sm">
+            <div class="font-bold text-sm">Boxing</div>
+            <div class="text-[11px] text-rose-200/80 mt-0.5">Headwork & hands</div>
           </button>
-          <button type="button" data-structure="2" class="structure-card p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-zinc-900 border-zinc-800 text-zinc-300">
-            <div class="flex items-center justify-between">
-              <span class="text-sm font-extrabold">2. Movement + Defense/Attack</span>
-              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-zinc-800/80 text-zinc-300">6 Rounds</span>
-            </div>
-            <div class="text-[11px] text-zinc-400 mt-1 leading-snug">
-              Step In · Step Out · Sideways · DEF-ATK · ATK-DEF · Alternating (R1–3 ⇄ R4–5)
-            </div>
+          <button type="button" data-style="muay_thai"
+            class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Muay Thai</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Elbows, knees, teeps</div>
+          </button>
+          <button type="button" data-style="japanese_kickboxing"
+            class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Japanese KB</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Calf kicks & liver shots</div>
+          </button>
+          <button type="button" data-style="dutch_kickboxing"
+            class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Dutch KB</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Fast hands & low kicks</div>
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- 3. Round Length & 4. Pace -->
-      <div class="grid grid-cols-2 gap-3">
-        <!-- Round Length -->
-        <div class="space-y-2">
-          <label class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Round Length</label>
-          <div class="grid grid-cols-2 gap-2" id="length-selector">
-            <button type="button" data-length="180" class="length-btn py-2.5 rounded-xl border text-sm font-extrabold transition active:scale-95 bg-red-500/10 border-red-500 text-white">3 min</button>
-            <button type="button" data-length="300" class="length-btn py-2.5 rounded-xl border text-sm font-extrabold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">5 min</button>
+      <!-- Round Structure -->
+      <section>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">2. 6-Round Structure</label>
+        <div class="flex flex-col gap-2.5" id="structureGroup">
+          <button type="button" data-structure="1"
+            class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-rose-500/15 border-rose-500 text-white">
+            <div class="font-bold text-sm">Original Structure</div>
+            <div class="text-[11px] text-rose-200/80 mt-0.5">In • Out • Sideways • ATK-MOVE-ATK • MOVE-ATK-MOVE-ATK • Full</div>
+          </button>
+          <button type="button" data-structure="2"
+            class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Movement + Defense/Attack</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">In • Out • Sideways • DEF-ATK • ATK-DEF • Alternating</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Round Length & Pace -->
+      <section class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">3. Round Length</label>
+          <div class="grid grid-cols-2 gap-2" id="lengthGroup">
+            <button type="button" data-seconds="180"
+              class="length-btn py-3 rounded-xl border text-sm font-bold transition active:scale-95 bg-rose-500/15 border-rose-500 text-white">
+              3m
+            </button>
+            <button type="button" data-seconds="300"
+              class="length-btn py-3 rounded-xl border text-sm font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+              5m
+            </button>
           </div>
-          <p class="text-[10px] text-zinc-500 text-center">1 min rest between rounds</p>
         </div>
 
-        <!-- Pace Multiplier -->
-        <div class="space-y-2">
-          <label class="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Callout Pace</label>
-          <div class="grid grid-cols-3 gap-1.5" id="pace-selector">
-            <button type="button" data-pace="0.5" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">0.5x<br/><span class="font-normal text-[9px]">Fast</span></button>
-            <button type="button" data-pace="0.75" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-red-500/10 border-red-500 text-white">0.75x<br/><span class="font-normal text-[9px]">Reg</span></button>
-            <button type="button" data-pace="1.0" class="pace-btn py-2.5 rounded-xl border text-[11px] font-bold transition active:scale-95 bg-zinc-900 border-zinc-800 text-zinc-400">1.0x<br/><span class="font-normal text-[9px]">Slow</span></button>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">4. Pace</label>
+          <div class="grid grid-cols-3 gap-1.5" id="paceGroup">
+            <button type="button" data-pace="0.5"
+              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+              0.5x
+            </button>
+            <button type="button" data-pace="0.75"
+              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-rose-500/15 border-rose-500 text-white">
+              0.75x
+            </button>
+            <button type="button" data-pace="1.0"
+              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+              1.0x
+            </button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Spacer -->
-      <div class="flex-1 min-h-[8px]"></div>
+      <!-- iPhone Audio Tip -->
+      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
+        <span class="font-semibold text-slate-300">iPhone Audio Tip:</span> Flip the side Silent/Ring switch off and turn media volume up. If you switch between speaker and AirPods mid-session, tap <span class="text-slate-200 font-semibold">Pause → Resume</span> or reload the tab.
+      </div>
 
       <!-- Start Button -->
-      <button id="start-btn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-black text-base tracking-wide uppercase shadow-lg shadow-red-900/40 active:scale-[0.98] transition flex items-center justify-center gap-2">
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        Start Workout
-      </button>
-    </section>
-
-    <!-- ==================== ACTIVE WORKOUT SCREEN ==================== -->
-    <section id="workout-screen" class="hidden flex-1 flex flex-col justify-between p-5 pb-6 h-screen sm:h-[700px]">
-      <!-- Top Bar -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="phase-badge" class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-            PREP
-          </span>
-          <span id="round-title" class="text-xs font-bold text-zinc-300 truncate">Get Ready</span>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="wake-indicator" class="hidden w-2 h-2 rounded-full bg-emerald-500" title="Screen Wake Lock active"></span>
-          <span id="combo-counter" class="text-xs font-bold text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-1 rounded-full">
-            #0
-          </span>
-        </div>
-      </div>
-
-      <!-- Timer Ring -->
-      <div class="flex flex-col items-center justify-center my-1">
-        <div class="relative w-52 h-52 sm:w-56 sm:h-56 flex items-center justify-center">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="54" fill="none" stroke="#18181b" stroke-width="7"></circle>
-            <circle id="timer-ring-progress" cx="60" cy="60" r="54" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="339.292" stroke-dashoffset="0"></circle>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-            <div id="timer-display" class="text-5xl sm:text-6xl font-black tracking-tight tabular-nums text-white">00:05</div>
-            <div id="timer-sublabel" class="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mt-1">Starting Soon</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Active Combo Callout Card -->
-      <div id="callout-card" class="w-full rounded-3xl bg-zinc-900/90 border border-zinc-800 p-4 min-h-[126px] flex flex-col items-center justify-center text-center relative shadow-inner">
-        <span id="alt-tag" class="hidden mb-1.5 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
-          R1–3
-        </span>
-        <div id="combo-display" class="text-xl sm:text-2xl font-extrabold leading-snug text-white">
-          Get Ready!
-        </div>
-        <div id="up-next-display" class="hidden text-xs font-medium text-amber-300/90 mt-1.5"></div>
-      </div>
-
-      <!-- Recent History Log -->
-      <div class="w-full space-y-1 min-h-[68px]">
-        <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 px-1">Recent Combos</div>
-        <ul id="history-list" class="space-y-1 text-xs text-zinc-400 px-1">
-          <li class="text-zinc-600 italic">Combos will appear here as called...</li>
-        </ul>
-      </div>
-
-      <!-- Workout Controls -->
-      <div class="grid grid-cols-3 gap-2.5 pt-1">
-        <button id="pause-btn" type="button" class="py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm active:scale-95 transition flex items-center justify-center gap-1.5">
-          <span id="pause-btn-text">Pause</span>
+      <div class="mt-auto pt-2">
+        <button id="startBtn" type="button"
+          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-base tracking-wide shadow-lg shadow-rose-500/25 active:scale-[0.98] transition">
+          START WORKOUT
         </button>
-        <button id="skip-btn" type="button" class="py-3.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-amber-400 font-bold text-sm active:scale-95 transition">
+      </div>
+    </main>
+
+    <!-- WORKOUT VIEW -->
+    <main id="workoutView" class="hidden flex-1 flex flex-col justify-between py-5 gap-4">
+
+      <!-- Round Progress Pills -->
+      <div class="flex flex-col items-center gap-2">
+        <div class="flex items-center gap-1.5" id="roundPills"></div>
+        <div id="roundName" class="text-sm font-bold text-slate-200 text-center tracking-tight">Round 1: Step In - ATK</div>
+        <div id="phaseBadge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+          Get Ready
+        </div>
+      </div>
+
+      <!-- Big Timer Display -->
+      <div class="flex flex-col items-center justify-center my-2">
+        <div id="timerDisplay" class="text-7xl sm:text-8xl font-black tracking-tight tabular-nums text-white leading-none">
+          00:05
+        </div>
+        <div id="timerSublabel" class="text-xs font-semibold uppercase tracking-widest text-slate-400 mt-2">
+          Starting Soon
+        </div>
+      </div>
+
+      <!-- Active Combo Card -->
+      <div class="w-full min-h-[140px] p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-center shadow-inner">
+        <div class="flex items-center gap-2 mb-2">
+          <span id="comboCounter" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Combo #0</span>
+          <span id="poolTag" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">R1-3</span>
+        </div>
+        <div id="comboText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+          Ready when you are
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="grid grid-cols-3 gap-2.5 pt-2">
+        <button id="pauseBtn" type="button"
+          class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm active:scale-95 transition">
+          <span id="pauseBtnText">Pause</span>
+        </button>
+        <button id="skipBtn" type="button"
+          class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm active:scale-95 transition">
           Skip
         </button>
-        <button id="stop-btn" type="button" class="py-3.5 rounded-2xl bg-zinc-900 hover:bg-red-950/60 border border-red-900/60 text-red-400 font-bold text-sm active:scale-95 transition">
+        <button id="endBtn" type="button"
+          class="py-3.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 font-bold text-sm active:scale-95 transition">
           End
         </button>
       </div>
-    </section>
+    </main>
 
-    <!-- ==================== COMPLETE SCREEN ==================== -->
-    <section id="complete-screen" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center gap-6 min-h-[540px]">
-      <div class="w-20 h-20 rounded-full bg-emerald-500/15 border-2 border-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-950/60">
-        <svg class="w-10 h-10 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+    <!-- COMPLETE VIEW -->
+    <main id="completeView" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-5 py-8">
+      <div class="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
       <div>
-        <h2 class="text-3xl font-black text-white tracking-tight">Workout Complete!</h2>
-        <p class="text-sm text-zinc-400 mt-1">Great work on the heavy bag.</p>
+        <h2 class="text-2xl font-black text-white">Workout Complete!</h2>
+        <p id="completeSummary" class="text-sm text-slate-400 mt-1">Great work on the heavy bag.</p>
       </div>
-      <div class="w-full rounded-2xl bg-zinc-900 border border-zinc-800 p-4 space-y-2.5 text-sm">
-        <div class="flex justify-between">
-          <span class="text-zinc-400">Style</span>
-          <span id="summary-style" class="font-bold text-white">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-400">Structure</span>
-          <span id="summary-structure" class="font-bold text-white">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-400">Rounds Completed</span>
-          <span id="summary-rounds" class="font-bold text-emerald-400">-</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-zinc-400">Combos Called</span>
-          <span id="summary-combos" class="font-bold text-white">-</span>
-        </div>
-      </div>
-      <button id="back-to-setup-btn" type="button" class="w-full py-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 text-white font-black text-base uppercase tracking-wide active:scale-[0.98] transition shadow-lg shadow-red-900/40">
-        Back to Setup
+      <button id="doneBtn" type="button"
+        class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-base tracking-wide active:scale-[0.98] transition">
+        BACK TO SETUP
       </button>
-    </section>
+    </main>
 
-  </main>
+  </div>
 
   <script>
-    // =========================================================================
-    // WORKOUT DATA — ALL 25 UNIQUE COMBOS PER ROUND FOR EVERY STYLE & STRUCTURE
-    // =========================================================================
+    // ==========================================
+    // CONFIGURATION
+    // ==========================================
+    const PREP_SECONDS = 5;
+    const BREAK_SECONDS = 60;
+    const CHUNK_PAUSE_MS = 825; // Midpoint pause between chunks in Original Structure R4-R6
+
+    // ==========================================
+    // WORKOUT DATA — ORIGINAL 6 ROUNDS
+    // ==========================================
     const WORKOUTS = {
       boxing: [
         {
@@ -288,8 +248,8 @@
             "Step in with a Jab to the head, Jab to the body, Cross",
             "Step in with a Double Jab, Rear Uppercut, Lead Hook",
             "Step in with a Cross, Lead Uppercut, Cross",
-            "Step in with a Jab, Cross, Lead Hook, Rear Body Hook"
-          ]
+            "Step in with a Jab, Cross, Lead Hook, Rear Body Hook",
+          ],
         },
         {
           name: "Round 2: Step Out - ATK",
@@ -318,8 +278,8 @@
             "Step out with a Jab to the head, Jab to the body",
             "Step out with a Cross, Lead Uppercut, Cross",
             "Step out with a Double Jab, Cross",
-            "Step out with a Jab, Cross, Lead Hook, Cross"
-          ]
+            "Step out with a Jab, Cross, Lead Hook, Cross",
+          ],
         },
         {
           name: "Round 3: Step Sideways / Off - ATK",
@@ -348,8 +308,8 @@
             "Pivot out to an angle. Double Jab, Rear Uppercut",
             "Step off to the lead side. Jab, Lead Hook, Cross",
             "Step off to the rear side. Cross, Lead Hook, Rear Uppercut",
-            "Pivot off the lead foot. Lead Body Hook, Cross, Lead Hook"
-          ]
+            "Pivot off the lead foot. Lead Body Hook, Cross, Lead Hook",
+          ],
         },
         {
           name: "Round 4: ATK - MOVE - ATK",
@@ -378,8 +338,8 @@
             "Lead Hook, Cross, Lead Hook. Step out. Triple Jab",
             "Jab, Rear Body Hook. Step in. Lead Hook, Cross",
             "Jab, Cross. Step off to the lead side. Overhand Rear, Lead Hook",
-            "Double Jab, Cross. Step back. Check Lead Hook"
-          ]
+            "Double Jab, Cross. Step back. Check Lead Hook",
+          ],
         },
         {
           name: "Round 5: MOVE - ATK - MOVE - ATK",
@@ -408,8 +368,8 @@
             "Step off to the lead side. Jab, Cross. Step in. Lead Body Hook, Cross",
             "Step out. Double Jab, Cross. Step sideways. Lead Hook, Cross",
             "Step sideways. Jab, Rear Body Hook. Step in. Lead Hook, Cross",
-            "Step in. Jab, Cross, Lead Hook. Step out. Check Lead Hook, Cross"
-          ]
+            "Step in. Jab, Cross, Lead Hook. Step out. Check Lead Hook, Cross",
+          ],
         },
         {
           name: "Round 6: ATK - DEF - ATK - MOVE - ATK",
@@ -438,9 +398,9 @@
             "Jab, Rear Body Hook. Slip lead. Lead Hook, Cross. Step off to the lead side. Cross, Lead Hook",
             "Jab, Cross, Lead Hook. High guard block. Cross, Lead Hook. Step out. Check Lead Hook",
             "Jab. Slip rear. Rear Body Hook, Lead Hook, Cross. Pivot off. Lead Hook, Cross",
-            "Jab, Cross. Roll under. Lead Uppercut, Cross. Step sideways. Jab, Cross, Lead Hook"
-          ]
-        }
+            "Jab, Cross. Roll under. Lead Uppercut, Cross. Step sideways. Jab, Cross, Lead Hook",
+          ],
+        },
       ],
       muay_thai: [
         {
@@ -470,8 +430,8 @@
             "Step in with a Lead Inside Leg Kick, Rear Body Kick",
             "Step in with a Double Jab, Lead Hook, Rear Head Kick",
             "Step in with a Cross, Lead Uppercut, Rear Knee",
-            "Step in with a Jab, Cross, Lead Body Hook, Rear Low Kick"
-          ]
+            "Step in with a Jab, Cross, Lead Body Hook, Rear Low Kick",
+          ],
         },
         {
           name: "Round 2: Step Out - ATK",
@@ -500,8 +460,8 @@
             "Step out with a Double Jab, Switch Teep",
             "Step out with a Jab, Rear Low Kick, Lead Teep",
             "Step out with a Check Lead Hook, Rear Knee",
-            "Step out with a Jab, Cross, Lead Inside Leg Kick"
-          ]
+            "Step out with a Jab, Cross, Lead Inside Leg Kick",
+          ],
         },
         {
           name: "Round 3: Step Sideways / Off - ATK",
@@ -530,8 +490,8 @@
             "Step sideways right. Rear Uppercut, Lead Hook, Rear Body Kick",
             "Pivot off the lead foot. Jab, Cross, Rear Knee",
             "Step off to the lead side. Lead Hook, Rear Body Kick, Cross",
-            "Step off to the rear side. Double Jab, Rear Low Kick"
-          ]
+            "Step off to the rear side. Double Jab, Rear Low Kick",
+          ],
         },
         {
           name: "Round 4: ATK - MOVE - ATK",
@@ -560,8 +520,8 @@
             "Lead Teep. Step sideways. Cross, Lead Hook, Rear Head Kick",
             "Jab, Rear Uppercut. Step out. Rear Teep",
             "Cross, Switch Body Kick. Step in. Lead Elbow, Rear Knee",
-            "Jab, Cross, Rear Low Kick. Step out. Jab, Lead Teep"
-          ]
+            "Jab, Cross, Rear Low Kick. Step out. Jab, Lead Teep",
+          ],
         },
         {
           name: "Round 5: MOVE - ATK - MOVE - ATK",
@@ -590,8 +550,8 @@
             "Pivot off. Rear Body Kick. Step out. Jab, Lead Teep",
             "Step in. Cross, Lead Hook. Step sideways. Rear Head Kick",
             "Step off to the rear side. Jab, Cross. Step in. Rear Knee, Lead Elbow",
-            "Step sideways. Lead Inside Leg Kick. Step out. Jab, Cross, Rear Teep"
-          ]
+            "Step sideways. Lead Inside Leg Kick. Step out. Jab, Cross, Rear Teep",
+          ],
         },
         {
           name: "Round 6: ATK - DEF - ATK - MOVE - ATK",
@@ -620,9 +580,9 @@
             "Lead Teep. Slip rear. Rear Body Kick. Step sideways. Jab, Cross, Rear Low Kick",
             "Double Jab. Lead shin check. Cross, Lead Hook. Step out. Rear Teep",
             "Jab, Rear Body Kick. Parry teep. Lead Hook, Cross. Step in. Switch Knee",
-            "Jab, Cross. High guard block. Lead Hook, Rear Low Kick. Pivot off. Rear Body Kick"
-          ]
-        }
+            "Jab, Cross. High guard block. Lead Hook, Rear Low Kick. Pivot off. Rear Body Kick",
+          ],
+        },
       ],
       japanese_kickboxing: [
         {
@@ -652,8 +612,8 @@
             "Step in with a Jab, Cross, Lead Hook, Spinning Backfist",
             "Step in with a Lead Body Hook, Rear Uppercut, Lead Hook, Rear Low Kick",
             "Step in with a Jab, Overhand Rear, Switch Knee",
-            "Step in with a Double Jab, Lead Liver Hook, Cross, Rear Body Kick"
-          ]
+            "Step in with a Double Jab, Lead Liver Hook, Cross, Rear Body Kick",
+          ],
         },
         {
           name: "Round 2: Step Out - ATK",
@@ -682,8 +642,8 @@
             "Step out with a Cross, Lead Hook, Rear Head Kick",
             "Step out with a Jab to the body, Lead Hook, Rear Low Kick",
             "Step out with a Lead Inside Calf Kick, Double Jab",
-            "Step out with a Jab, Cross, Lead Hook, Cross, Rear Calf Kick"
-          ]
+            "Step out with a Jab, Cross, Lead Hook, Cross, Rear Calf Kick",
+          ],
         },
         {
           name: "Round 3: Step Sideways / Off - ATK",
@@ -712,8 +672,8 @@
             "Step sideways right. Rear Knee, Lead Hook, Cross",
             "Pivot off the lead foot. Jab, Lead Liver Hook, Rear Low Kick",
             "Step off to the lead side. Lead Hook, Rear Body Kick, Cross",
-            "Step off to the rear side. Cross, Switch Low Kick, Cross"
-          ]
+            "Step off to the rear side. Cross, Switch Low Kick, Cross",
+          ],
         },
         {
           name: "Round 4: ATK - MOVE - ATK",
@@ -742,8 +702,8 @@
             "Rear Calf Kick. Step sideways. Jab, Cross, Lead Hook, Rear Head Kick",
             "Jab, Rear Uppercut. Step out. Lead Teep",
             "Cross, Switch Body Kick. Step in. Lead Hook, Cross, Rear Knee",
-            "Jab, Cross, Rear Calf Kick. Step out. Double Jab, Rear Low Kick"
-          ]
+            "Jab, Cross, Rear Calf Kick. Step out. Double Jab, Rear Low Kick",
+          ],
         },
         {
           name: "Round 5: MOVE - ATK - MOVE - ATK",
@@ -772,8 +732,8 @@
             "Pivot off. Rear Body Kick. Step out. Jab, Lead Teep",
             "Step in. Cross, Lead Hook. Step sideways. Rear Head Kick",
             "Step off to the rear side. Jab, Cross. Step in. Rear Knee, Lead Liver Hook",
-            "Step sideways. Lead Inside Calf Kick. Step out. Jab, Cross, Rear Low Kick"
-          ]
+            "Step sideways. Lead Inside Calf Kick. Step out. Jab, Cross, Rear Low Kick",
+          ],
         },
         {
           name: "Round 6: ATK - DEF - ATK - MOVE - ATK",
@@ -802,9 +762,9 @@
             "Lead Teep. Slip rear. Rear Body Kick. Step sideways. Jab, Cross, Rear Calf Kick",
             "Double Jab. High guard shell. Cross, Lead Liver Hook. Step out. Rear Low Kick",
             "Jab, Rear Body Kick. Parry teep. Lead Hook, Cross. Step in. Switch Knee",
-            "Jab, Cross. High guard shell. Lead Hook, Rear Calf Kick. Pivot off. Rear Body Kick"
-          ]
-        }
+            "Jab, Cross. High guard shell. Lead Hook, Rear Calf Kick. Pivot off. Rear Body Kick",
+          ],
+        },
       ],
       dutch_kickboxing: [
         {
@@ -834,8 +794,8 @@
             "Step in with a Jab, Cross, Rear Body Hook, Lead Hook, Switch Low Kick",
             "Step in with a Double Jab, Cross, Lead Hook, Rear Body Kick",
             "Step in with a Jab to the head, Jab to the body, Cross, Lead Hook, Rear Low Kick",
-            "Step in with a Cross, Lead Hook, Rear Uppercut, Lead Hook, Rear Low Kick"
-          ]
+            "Step in with a Cross, Lead Hook, Rear Uppercut, Lead Hook, Rear Low Kick",
+          ],
         },
         {
           name: "Round 2: Step Out - ATK",
@@ -864,8 +824,8 @@
             "Step out with a Cross, Lead Hook, Switch Low Kick",
             "Step out with a Jab, Cross, Lead Hook, Rear Body Kick",
             "Step out with a Check Lead Hook, Cross, Jab, Rear Low Kick",
-            "Step out with a Jab, Cross, Lead Liver Hook, Rear Low Kick"
-          ]
+            "Step out with a Jab, Cross, Lead Liver Hook, Rear Low Kick",
+          ],
         },
         {
           name: "Round 3: Step Sideways / Off - ATK",
@@ -894,8 +854,8 @@
             "Step sideways right. Rear Uppercut, Lead Hook, Rear Low Kick",
             "Pivot off the lead foot. Jab, Cross, Lead Body Hook, Cross, Rear Low Kick",
             "Step off to the lead side. Lead Hook, Cross, Rear Body Kick",
-            "Step off to the rear side. Cross, Lead Hook, Cross, Heavy Rear Low Kick"
-          ]
+            "Step off to the rear side. Cross, Lead Hook, Cross, Heavy Rear Low Kick",
+          ],
         },
         {
           name: "Round 4: ATK - MOVE - ATK",
@@ -924,8 +884,8 @@
             "Double Jab. Step off to the lead side. Cross, Lead Body Hook, Rear Low Kick",
             "Jab, Cross, Lead Uppercut. Pivot off. Lead Hook, Cross, Rear Low Kick",
             "Lead Hook, Cross. Step in. Double Jab, Cross, Heavy Rear Low Kick",
-            "Jab, Cross, Lead Hook. Step out. Jab, Rear Low Kick"
-          ]
+            "Jab, Cross, Lead Hook. Step out. Jab, Rear Low Kick",
+          ],
         },
         {
           name: "Round 5: MOVE - ATK - MOVE - ATK",
@@ -954,8 +914,8 @@
             "Step out. Triple Jab. Step in. Cross, Lead Body Hook, Rear Low Kick",
             "Step off to the lead side. Cross, Lead Hook, Cross. Step out. Lead Teep",
             "Step sideways. Jab, Rear Body Hook, Lead Hook. Step in. Cross, Rear Low Kick",
-            "Step in. Jab, Cross, Lead Hook, Cross. Step out. Jab, Rear Low Kick"
-          ]
+            "Step in. Jab, Cross, Lead Hook, Cross. Step out. Jab, Rear Low Kick",
+          ],
         },
         {
           name: "Round 6: ATK - DEF - ATK - MOVE - ATK",
@@ -984,12 +944,15 @@
             "Jab, Cross. Slip lead. Lead Hook, Rear Uppercut, Lead Hook. Step sideways. Rear Low Kick",
             "Jab, Rear Low Kick. Dutch guard block. Jab, Cross, Lead Hook, Rear Low Kick. Step out. Lead Teep",
             "Cross, Lead Hook, Cross. Lead shin check. Lead Hook, Cross, Rear Low Kick. Pivot off. Double Jab, Cross",
-            "Jab, Cross, Lead Hook, Cross. High guard block. Lead Liver Hook, Rear Low Kick. Step out. Jab, Cross, Rear Low Kick"
-          ]
-        }
-      ]
+            "Jab, Cross, Lead Hook, Cross. High guard block. Lead Liver Hook, Rear Low Kick. Step out. Jab, Cross, Rear Low Kick",
+          ],
+        },
+      ],
     };
 
+    // ==========================================
+    // WORKOUT DATA — DEF/ATK & ATK/DEF (OPTION 2)
+    // ==========================================
     const DEF_ATK_COMBOS = {
       boxing: [
         "Slip rear. Cross, Lead Hook",
@@ -1016,7 +979,7 @@
         "Parry with lead hand. Jab, Lead Hook, Cross",
         "High guard block. Lead Hook, Rear Body Hook, Cross",
         "Pull back. Double Jab, Cross",
-        "Slip rear. Rear Body Hook, Lead Hook, Cross"
+        "Slip rear. Rear Body Hook, Lead Hook, Cross",
       ],
       muay_thai: [
         "Lead shin check. Rear Low Kick, Cross, Lead Hook",
@@ -1043,7 +1006,7 @@
         "Long guard. Lead Teep, Rear Body Kick",
         "Evade low kick, pull leg back. Jab, Cross, Lead Hook, Rear Low Kick",
         "Catch teep. Lead Hook, Rear Uppercut, Rear Body Kick",
-        "Lead shin check. Double Jab, Rear Low Kick"
+        "Lead shin check. Double Jab, Rear Low Kick",
       ],
       japanese_kickboxing: [
         "Check left kick. Cross, Lead Liver Hook, Rear Calf Kick",
@@ -1070,7 +1033,7 @@
         "Check right kick. Jab, Lead Body Hook, Rear Knee",
         "Dutch block right kick. Double Jab, Cross, Rear Low Kick",
         "Evade middle kick, pull back. Cross, Lead Uppercut, Rear Calf Kick",
-        "Evade low kick, pull leg back. Jab, Cross, Lead Liver Hook, Rear Body Kick"
+        "Evade low kick, pull leg back. Jab, Cross, Lead Liver Hook, Rear Body Kick",
       ],
       dutch_kickboxing: [
         "Check left kick. Cross, Lead Hook, Heavy Rear Low Kick",
@@ -1097,8 +1060,8 @@
         "Check right kick. Jab, Cross, Lead Uppercut, Switch Low Kick",
         "Dutch block right kick. Cross, Lead Hook, Rear Uppercut, Rear Low Kick",
         "Evade middle kick, pull back. Double Jab, Cross, Lead Body Hook, Rear Low Kick",
-        "Evade low kick, pull leg back. Jab, Cross, Lead Hook, Cross, Rear Low Kick"
-      ]
+        "Evade low kick, pull leg back. Jab, Cross, Lead Hook, Cross, Rear Low Kick",
+      ],
     };
 
     const ATK_DEF_COMBOS = {
@@ -1127,7 +1090,7 @@
         "Jab, Rear Body Hook. Slip lead",
         "Jab, Cross. High guard block",
         "Double Jab, Rear Uppercut. Parry with rear hand",
-        "Lead Body Hook, Cross. Roll under"
+        "Lead Body Hook, Cross. Roll under",
       ],
       muay_thai: [
         "Jab, Rear Low Kick. Lead shin check",
@@ -1154,7 +1117,7 @@
         "Fake Teep, Superman Punch. Long guard",
         "Cross, Lead Uppercut, Rear Knee. Evade low kick, pull leg back",
         "Jab, Cross, Rear Body Kick. Catch teep",
-        "Lead Elbow, Rear Knee, Lead Hook. Lead shin check"
+        "Lead Elbow, Rear Knee, Lead Hook. Lead shin check",
       ],
       japanese_kickboxing: [
         "Lead Inside Calf Kick, Cross, Lead Hook. Check left kick",
@@ -1181,7 +1144,7 @@
         "Jab, Cross, Spinning Backfist. Check right kick",
         "Lead Body Hook, Rear Uppercut, Rear Low Kick. Dutch block right kick",
         "Jab, Overhand Rear, Switch Knee. Evade middle kick, pull back",
-        "Double Jab, Lead Liver Hook, Rear Body Kick. Evade low kick, pull leg back"
+        "Double Jab, Lead Liver Hook, Rear Body Kick. Evade low kick, pull leg back",
       ],
       dutch_kickboxing: [
         "Jab, Cross, Lead Hook, Heavy Rear Low Kick. Check left kick",
@@ -1208,203 +1171,145 @@
         "Jab, Cross, Rear Body Hook, Lead Hook. Check right kick",
         "Double Jab, Cross, Lead Hook, Rear Body Kick. Dutch block right kick",
         "Jab to the head, Jab to the body, Cross, Lead Hook. Evade middle kick, pull back",
-        "Cross, Lead Hook, Rear Uppercut, Rear Low Kick. Evade low kick, pull leg back"
-      ]
+        "Cross, Lead Hook, Rear Uppercut, Rear Low Kick. Evade low kick, pull leg back",
+      ],
     };
 
-    const STYLE_LABELS = {
-      boxing: "Boxing",
-      muay_thai: "Muay Thai / Kickboxing",
-      japanese_kickboxing: "Japanese Kickboxing",
-      dutch_kickboxing: "Dutch Kickboxing"
-    };
-
-    const ACTION_KEYWORDS = [
-      "kick", "knee", "pivot", "roll", "check", "parry", "catch", "brush",
-      "evade", "lean", "pull", "block", "superman", "gazelle", "spinning",
-      "jumping", "shell", "dutch"
-    ];
-
-    // =========================================================================
-    // APP STATE & CONFIGURATION
-    // =========================================================================
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 54; // 339.292
-    const REST_SECONDS = 60;
-    const PREP_SECONDS = 5;
-    const CHUNK_PAUSE_MS = 825; // Midpoint between 550ms and 1100ms
-
-    const config = {
+    // ==========================================
+    // APP STATE
+    // ==========================================
+    const state = {
       style: "boxing",
       structure: "1",
       roundSeconds: 180,
       pace: 0.75,
-      soundEnabled: true
-    };
-
-    const state = {
+      soundEnabled: true,
       running: false,
       paused: false,
-      phase: "prep", // "prep" | "round" | "rest"
-      rounds: [],
+      phase: "idle", // "prep" | "round" | "rest"
       roundIndex: 0,
-      phaseTotalSeconds: PREP_SECONDS,
-      phaseRemainingMs: PREP_SECONDS * 1000,
+      rounds: [],
+      remaining: 0,
       lastTickTime: 0,
-      tenSecWarned: false,
-      comboCount: 0,
-      roundComboCount: 0,
+      comboCooldown: 0,
+      comboNum: 0,
       lastCombo: null,
-      altPoolIndex: 0,
-      history: [],
-      nextCallDelayMs: 0,
+      poolIndex: 0,
+      tenSecWarned: false,
       isSpeaking: false,
       speechSessionId: 0,
-      chunkTimerId: null,
       rafId: null,
-      wakeLock: null
     };
 
     let audioCtx = null;
+    let wakeLock = null;
+    let activeUtterance = null;
+    let speechWatchdogId = null;
+    let chunkTimerId = null;
 
-    // =========================================================================
+    // ==========================================
     // DOM ELEMENTS
-    // =========================================================================
-    const setupScreen = document.getElementById("setup-screen");
-    const workoutScreen = document.getElementById("workout-screen");
-    const completeScreen = document.getElementById("complete-screen");
+    // ==========================================
+    const setupView = document.getElementById("setupView");
+    const workoutView = document.getElementById("workoutView");
+    const completeView = document.getElementById("completeView");
+    const toggleSoundBtn = document.getElementById("toggleSoundBtn");
+    const soundDot = document.getElementById("soundDot");
+    const soundLabel = document.getElementById("soundLabel");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const pauseBtnText = document.getElementById("pauseBtnText");
+    const skipBtn = document.getElementById("skipBtn");
+    const endBtn = document.getElementById("endBtn");
+    const doneBtn = document.getElementById("doneBtn");
+    const roundPills = document.getElementById("roundPills");
+    const roundNameEl = document.getElementById("roundName");
+    const phaseBadge = document.getElementById("phaseBadge");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const timerSublabel = document.getElementById("timerSublabel");
+    const comboCounter = document.getElementById("comboCounter");
+    const poolTag = document.getElementById("poolTag");
+    const comboText = document.getElementById("comboText");
+    const completeSummary = document.getElementById("completeSummary");
 
-    const toggleSoundBtn = document.getElementById("toggle-sound-btn");
-    const soundIconOn = document.getElementById("sound-icon-on");
-    const soundIconOff = document.getElementById("sound-icon-off");
-    const soundLabel = document.getElementById("sound-label");
-
-    const phaseBadge = document.getElementById("phase-badge");
-    const roundTitle = document.getElementById("round-title");
-    const comboCounter = document.getElementById("combo-counter");
-    const wakeIndicator = document.getElementById("wake-indicator");
-    const timerRingProgress = document.getElementById("timer-ring-progress");
-    const timerDisplay = document.getElementById("timer-display");
-    const timerSublabel = document.getElementById("timer-sublabel");
-    const altTag = document.getElementById("alt-tag");
-    const comboDisplay = document.getElementById("combo-display");
-    const upNextDisplay = document.getElementById("up-next-display");
-    const historyList = document.getElementById("history-list");
-
-    const pauseBtn = document.getElementById("pause-btn");
-    const pauseBtnText = document.getElementById("pause-btn-text");
-    const skipBtn = document.getElementById("skip-btn");
-    const stopBtn = document.getElementById("stop-btn");
-    const startBtn = document.getElementById("start-btn");
-    const backToSetupBtn = document.getElementById("back-to-setup-btn");
-
-    // =========================================================================
-    // SETUP UI INTERACTIONS
-    // =========================================================================
-    function setActiveClasses(buttons, activeBtn, activeClasses, inactiveClasses) {
-      buttons.forEach(btn => {
-        btn.classList.remove(...activeClasses);
-        btn.classList.add(...inactiveClasses);
+    // ==========================================
+    // SELECTION BUTTON HELPERS
+    // ==========================================
+    function setActiveClasses(buttons, activeBtn) {
+      buttons.forEach((btn) => {
+        btn.classList.remove("bg-rose-500/15", "border-rose-500", "text-white", "shadow-sm");
+        btn.classList.add("bg-slate-900", "border-slate-800", "text-slate-300");
+        const sub = btn.querySelector("div:nth-child(2)");
+        if (sub) {
+          sub.classList.remove("text-rose-200/80");
+          sub.classList.add("text-slate-400");
+        }
       });
-      activeBtn.classList.remove(...inactiveClasses);
-      activeBtn.classList.add(...activeClasses);
+      activeBtn.classList.remove("bg-slate-900", "border-slate-800", "text-slate-300");
+      activeBtn.classList.add("bg-rose-500/15", "border-rose-500", "text-white", "shadow-sm");
+      const activeSub = activeBtn.querySelector("div:nth-child(2)");
+      if (activeSub) {
+        activeSub.classList.remove("text-slate-400");
+        activeSub.classList.add("text-rose-200/80");
+      }
     }
 
-    document.querySelectorAll(".style-card").forEach(btn => {
+    document.querySelectorAll(".style-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        config.style = btn.dataset.style;
-        setActiveClasses(
-          document.querySelectorAll(".style-card"),
-          btn,
-          ["bg-red-500/10", "border-red-500", "text-white"],
-          ["bg-zinc-900", "border-zinc-800", "text-zinc-300"]
-        );
+        state.style = btn.dataset.style;
+        setActiveClasses(document.querySelectorAll(".style-btn"), btn);
       });
     });
 
-    document.querySelectorAll(".structure-card").forEach(btn => {
+    document.querySelectorAll(".structure-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        config.structure = btn.dataset.structure;
-        setActiveClasses(
-          document.querySelectorAll(".structure-card"),
-          btn,
-          ["bg-red-500/10", "border-red-500", "text-white"],
-          ["bg-zinc-900", "border-zinc-800", "text-zinc-300"]
-        );
+        state.structure = btn.dataset.structure;
+        setActiveClasses(document.querySelectorAll(".structure-btn"), btn);
       });
     });
 
-    document.querySelectorAll(".length-btn").forEach(btn => {
+    document.querySelectorAll(".length-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        config.roundSeconds = Number(btn.dataset.length);
-        setActiveClasses(
-          document.querySelectorAll(".length-btn"),
-          btn,
-          ["bg-red-500/10", "border-red-500", "text-white"],
-          ["bg-zinc-900", "border-zinc-800", "text-zinc-400"]
-        );
+        state.roundSeconds = parseInt(btn.dataset.seconds, 10);
+        setActiveClasses(document.querySelectorAll(".length-btn"), btn);
       });
     });
 
-    document.querySelectorAll(".pace-btn").forEach(btn => {
+    document.querySelectorAll(".pace-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        config.pace = Number(btn.dataset.pace);
-        setActiveClasses(
-          document.querySelectorAll(".pace-btn"),
-          btn,
-          ["bg-red-500/10", "border-red-500", "text-white"],
-          ["bg-zinc-900", "border-zinc-800", "text-zinc-400"]
-        );
+        state.pace = parseFloat(btn.dataset.pace);
+        setActiveClasses(document.querySelectorAll(".pace-btn"), btn);
       });
     });
 
     toggleSoundBtn.addEventListener("click", () => {
-      config.soundEnabled = !config.soundEnabled;
-      if (config.soundEnabled) {
-        soundIconOn.classList.remove("hidden");
-        soundIconOff.classList.add("hidden");
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        soundDot.className = "w-2 h-2 rounded-full bg-emerald-400";
         soundLabel.textContent = "Voice On";
-        toggleSoundBtn.classList.replace("text-zinc-500", "text-emerald-400");
+        toggleSoundBtn.classList.remove("text-slate-400");
+        toggleSoundBtn.classList.add("text-emerald-400");
+        unlockAudio();
       } else {
-        soundIconOn.classList.add("hidden");
-        soundIconOff.classList.remove("hidden");
+        soundDot.className = "w-2 h-2 rounded-full bg-slate-500";
         soundLabel.textContent = "Muted";
-        toggleSoundBtn.classList.replace("text-emerald-400", "text-zinc-500");
+        toggleSoundBtn.classList.remove("text-emerald-400");
+        toggleSoundBtn.classList.add("text-slate-400");
         cancelSpeech();
       }
     });
 
-    // =========================================================================
-    // AUDIO: WEB AUDIO BOXING BELL + SPEECH SYNTHESIS
-    // =========================================================================
-    let activeUtterance = null; // Prevents iOS Safari from garbage-collecting active speech
-    let speechWatchdogId = null;
-
-    function getPreferredVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      return (
-        voices.find(v => v.lang === "en-US" && v.localService) ||
-        voices.find(v => v.lang.startsWith("en-US")) ||
-        voices.find(v => v.lang.startsWith("en")) ||
-        null
-      );
-    }
-
-    function clearSpeechWatchdog() {
-      if (speechWatchdogId) {
-        clearTimeout(speechWatchdogId);
-        speechWatchdogId = null;
-      }
-    }
-
+    // ==========================================
+    // AUDIO & WAKE LOCK (iOS SAFARI / CHROME SAFE)
+    // ==========================================
     function unlockAudio() {
       try {
-        if (!audioCtx) {
+        if (!audioCtx || audioCtx.state === "closed" || audioCtx.state === "interrupted") {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) audioCtx = new AudioContextClass();
         }
         if (audioCtx) {
-          if (audioCtx.state === "suspended") {
+          if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
             audioCtx.resume().catch(() => {});
           }
           // Play a 1-sample silent buffer to fully unlock Web Audio on iOS
@@ -1427,37 +1332,66 @@
       }
     }
 
-    function playBell(rings = 1) {
-      if (!config.soundEnabled || !audioCtx) return;
+    // Re-unlock audio when returning to the app after an iOS audio-source switch
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.running && !state.paused) {
+        unlockAudio();
+      }
+    });
+
+    function getPreferredEnglishVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return null;
+      return (
+        voices.find((v) => v.localService && v.lang.startsWith("en-US")) ||
+        voices.find((v) => v.localService && v.lang.startsWith("en")) ||
+        voices.find((v) => v.lang.startsWith("en-US")) ||
+        voices.find((v) => v.lang.startsWith("en")) ||
+        null
+      );
+    }
+
+    function ringBell() {
+      if (!state.soundEnabled) return;
       try {
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        for (let r = 0; r < rings; r++) {
-          const start = audioCtx.currentTime + r * 0.28;
-          const freqs = [880, 1320, 2100];
-          freqs.forEach((f, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = idx === 0 ? "triangle" : "sine";
-            osc.frequency.setValueAtTime(f, start);
-            gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.08, start);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.85);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start(start);
-            osc.stop(start + 0.9);
-          });
+        if (!audioCtx || audioCtx.state === "closed" || audioCtx.state === "interrupted") {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
         }
+        if (!audioCtx) return;
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const now = audioCtx.currentTime;
+        const freqs = [880, 1320, 1760];
+        freqs.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = i === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.18 / (i + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.92);
+        });
       } catch (e) {}
     }
 
     function cancelSpeech() {
       state.speechSessionId += 1;
-      clearSpeechWatchdog();
-      if (state.chunkTimerId) {
-        clearTimeout(state.chunkTimerId);
-        state.chunkTimerId = null;
-      }
       state.isSpeaking = false;
+      activeUtterance = null;
+      if (speechWatchdogId) {
+        clearTimeout(speechWatchdogId);
+        speechWatchdogId = null;
+      }
+      if (chunkTimerId) {
+        clearTimeout(chunkTimerId);
+        chunkTimerId = null;
+      }
       if ("speechSynthesis" in window) {
         try {
           window.speechSynthesis.cancel();
@@ -1466,19 +1400,25 @@
     }
 
     function speakText(text, onDone) {
-      if (!config.soundEnabled || !("speechSynthesis" in window)) {
+      if (!state.soundEnabled || !("speechSynthesis" in window)) {
         if (onDone) onDone();
         return;
       }
-      const sessionId = ++state.speechSessionId;
-      clearSpeechWatchdog();
-      state.isSpeaking = true;
 
+      const sessionId = ++state.speechSessionId;
+      state.isSpeaking = true;
+      if (speechWatchdogId) clearTimeout(speechWatchdogId);
+
+      let finished = false;
       const finish = () => {
-        if (state.speechSessionId !== sessionId) return;
-        clearSpeechWatchdog();
-        activeUtterance = null;
+        if (finished || sessionId !== state.speechSessionId) return;
+        finished = true;
+        if (speechWatchdogId) {
+          clearTimeout(speechWatchdogId);
+          speechWatchdogId = null;
+        }
         state.isSpeaking = false;
+        activeUtterance = null;
         if (onDone) onDone();
       };
 
@@ -1486,17 +1426,17 @@
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
-        const utter = new SpeechSynthesisUtterance(text);
-        const voice = getPreferredVoice();
-        if (voice) utter.voice = voice;
-        activeUtterance = utter;
-        utter.lang = "en-US";
-        utter.rate = 1.0;
-        utter.pitch = 1.0;
-        utter.volume = 1.0;
-        utter.onend = finish;
-        utter.onerror = finish;
-        window.speechSynthesis.speak(utter);
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = "en-US";
+        utt.volume = 1.0;
+        utt.rate = 1.02;
+        const voice = getPreferredEnglishVoice();
+        if (voice) utt.voice = voice;
+
+        activeUtterance = utt;
+        utt.onend = finish;
+        utt.onerror = finish;
+        window.speechSynthesis.speak(utt);
 
         // Safety watchdog in case iOS Safari drops the onend event
         const maxMs = Math.max(3500, text.length * 95);
@@ -1506,403 +1446,353 @@
       }
     }
 
-    function speakText(text, onDone) {
-      if (!config.soundEnabled || !("speechSynthesis" in window)) {
-        if (onDone) onDone();
-        return;
-      }
-      const sessionId = ++state.speechSessionId;
-      state.isSpeaking = true;
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-        const utter = new SpeechSynthesisUtterance(text);
-        activeUtterance = utter;
-        utter.lang = "en-US";
-        utter.rate = 1.05;
-        utter.pitch = 1.0;
-        utter.volume = 1.0;
-        utter.onend = () => {
-          if (state.speechSessionId !== sessionId) return;
-          activeUtterance = null;
-          state.isSpeaking = false;
-          if (onDone) onDone();
-        };
-        utter.onerror = () => {
-          if (state.speechSessionId !== sessionId) return;
-          activeUtterance = null;
-          state.isSpeaking = false;
-          if (onDone) onDone();
-        };
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        activeUtterance = null;
-        state.isSpeaking = false;
-        if (onDone) onDone();
-      }
-    }
-
     function getComboChunks(combo, roundIndex) {
-      if (config.structure !== "1") return [combo];
-      const parts = combo.split(".").map(p => p.trim()).filter(Boolean);
-      if (roundIndex === 3 && parts.length >= 3) {
-        // ATK - MOVE - ATK => [ATK. MOVE.] | [ATK]
-        return [parts.slice(0, 2).join(". ") + ".", parts.slice(2).join(". ")];
+      // Chunked pauses only apply to Original Structure R4, R5, R6
+      if (state.structure !== "1") return [combo];
+      const parts = combo.split(".").map((p) => p.trim()).filter(Boolean);
+
+      if (roundIndex === 3 && parts.length === 3) {
+        // Round 4: [ATK. MOVE.] | [ATK]
+        return [`${parts[0]}. ${parts[1]}.`, parts[2]];
       }
-      if (roundIndex === 4 && parts.length >= 4) {
-        // MOVE - ATK - MOVE - ATK => [MOVE. ATK.] | [MOVE. ATK.]
-        return [parts.slice(0, 2).join(". ") + ".", parts.slice(2).join(". ")];
+      if (roundIndex === 4 && parts.length === 4) {
+        // Round 5: [MOVE. ATK.] | [MOVE. ATK.]
+        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
       }
-      if (roundIndex === 5 && parts.length >= 5) {
-        // ATK - DEF - ATK - MOVE - ATK => [ATK. DEF.] | [ATK. MOVE.] | [ATK]
-        return [
-          parts.slice(0, 2).join(". ") + ".",
-          parts.slice(2, 4).join(". ") + ".",
-          parts.slice(4).join(". ")
-        ];
+      if (roundIndex === 5 && parts.length === 5) {
+        // Round 6: [ATK. DEF.] | [ATK. MOVE.] | [ATK]
+        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`, parts[4]];
       }
       return [combo];
     }
 
     function speakChunks(chunks, onDone) {
-      if (!config.soundEnabled || !("speechSynthesis" in window)) {
+      if (!chunks || !chunks.length) {
         if (onDone) onDone();
         return;
       }
+      if (!state.soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+
       const sessionId = ++state.speechSessionId;
-      clearSpeechWatchdog();
       state.isSpeaking = true;
 
-      const speakAt = (i) => {
-        if (state.speechSessionId !== sessionId) return;
-        if (i >= chunks.length) {
-          clearSpeechWatchdog();
-          activeUtterance = null;
+      const speakAt = (idx) => {
+        if (sessionId !== state.speechSessionId) return;
+        if (idx >= chunks.length) {
           state.isSpeaking = false;
+          activeUtterance = null;
           if (onDone) onDone();
           return;
         }
-        const next = () => {
-          if (state.speechSessionId !== sessionId) return;
-          clearSpeechWatchdog();
-          if (i + 1 < chunks.length) {
-            state.chunkTimerId = setTimeout(() => {
-              state.chunkTimerId = null;
-              speakAt(i + 1);
-            }, CHUNK_PAUSE_MS);
+
+        let finished = false;
+        const advance = () => {
+          if (finished || sessionId !== state.speechSessionId) return;
+          finished = true;
+          if (speechWatchdogId) {
+            clearTimeout(speechWatchdogId);
+            speechWatchdogId = null;
+          }
+          if (idx < chunks.length - 1) {
+            chunkTimerId = setTimeout(() => speakAt(idx + 1), CHUNK_PAUSE_MS);
           } else {
-            activeUtterance = null;
             state.isSpeaking = false;
+            activeUtterance = null;
             if (onDone) onDone();
           }
         };
+
         try {
           if (window.speechSynthesis.paused) {
             window.speechSynthesis.resume();
           }
-          const utter = new SpeechSynthesisUtterance(chunks[i]);
-          const voice = getPreferredVoice();
-          if (voice) utter.voice = voice;
-          activeUtterance = utter;
-          utter.lang = "en-US";
-          utter.rate = 1.0;
-          utter.pitch = 1.0;
-          utter.volume = 1.0;
-          utter.onend = next;
-          utter.onerror = next;
-          window.speechSynthesis.speak(utter);
+          const utt = new SpeechSynthesisUtterance(chunks[idx]);
+          utt.lang = "en-US";
+          utt.volume = 1.0;
+          utt.rate = 1.02;
+          const voice = getPreferredEnglishVoice();
+          if (voice) utt.voice = voice;
 
-          // Safety watchdog per chunk in case iOS Safari drops onend
-          const maxMs = Math.max(3000, chunks[i].length * 95);
-          speechWatchdogId = setTimeout(next, maxMs);
+          activeUtterance = utt;
+          utt.onend = advance;
+          utt.onerror = advance;
+          window.speechSynthesis.speak(utt);
+
+          const maxMs = Math.max(3200, chunks[idx].length * 95);
+          speechWatchdogId = setTimeout(advance, maxMs);
         } catch (e) {
-          next();
+          advance();
         }
       };
 
       speakAt(0);
     }
 
-    // =========================================================================
-    // WAKE LOCK
-    // =========================================================================
     async function requestWakeLock() {
-      if (!("wakeLock" in navigator)) return;
       try {
-        state.wakeLock = await navigator.wakeLock.request("screen");
-        wakeIndicator.classList.remove("hidden");
-        state.wakeLock.addEventListener("release", () => {
-          wakeIndicator.classList.add("hidden");
-        });
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
       } catch (e) {}
     }
 
     function releaseWakeLock() {
-      if (state.wakeLock) {
-        try { state.wakeLock.release(); } catch (e) {}
-        state.wakeLock = null;
-      }
-      wakeIndicator.classList.add("hidden");
+      try {
+        if (wakeLock) {
+          wakeLock.release();
+          wakeLock = null;
+        }
+      } catch (e) {}
     }
 
-    // =========================================================================
+    // ==========================================
     // ROUND BUILDER & TIMING HELPERS
-    // =========================================================================
+    // ==========================================
     function buildRounds(discipline, structure) {
-      const base = WORKOUTS[discipline];
-      if (structure === "1") return base;
-      const movementPool = [...base[0].combos, ...base[1].combos, ...base[2].combos];
-      const defAtkPool = [...DEF_ATK_COMBOS[discipline], ...ATK_DEF_COMBOS[discipline]];
+      const baseRounds = WORKOUTS[discipline];
+      if (structure === "1") return baseRounds;
+
+      const poolMovement = baseRounds[0].combos
+        .concat(baseRounds[1].combos)
+        .concat(baseRounds[2].combos);
+      const poolDefAtk = DEF_ATK_COMBOS[discipline].concat(ATK_DEF_COMBOS[discipline]);
+
       return [
-        base[0],
-        base[1],
-        base[2],
+        baseRounds[0],
+        baseRounds[1],
+        baseRounds[2],
         { name: "Round 4: DEF - ATK", combos: DEF_ATK_COMBOS[discipline] },
         { name: "Round 5: ATK - DEF", combos: ATK_DEF_COMBOS[discipline] },
-        { name: "Round 6: Alternating - Movement & Defense", alternatingPools: [movementPool, defAtkPool] }
+        {
+          name: "Round 6: Alternating - Movement and Defense",
+          alternatingPools: [poolMovement, poolDefAtk],
+        },
       ];
     }
 
-    function estimateExecutionMs(combo) {
-      const parts = combo.replace(/\./g, ",").split(",").map(p => p.trim()).filter(Boolean);
+    function estimateExecutionTime(combo) {
+      const parts = combo.replace(/\./g, ",").split(",").map((p) => p.trim()).filter(Boolean);
+      const actionCount = parts.length;
       const lower = combo.toLowerCase();
       let bonus = 0;
-      ACTION_KEYWORDS.forEach(k => {
-        if (lower.includes(k)) bonus += 0.35;
+      const keywords = [
+        "kick", "knee", "pivot", "roll", "check", "parry", "catch", "brush",
+        "evade", "lean", "pull", "block", "superman", "gazelle", "spinning",
+        "jumping", "shell", "dutch"
+      ];
+      keywords.forEach((kw) => {
+        if (lower.includes(kw)) bonus += 0.35;
       });
-      const seconds = (2.0 + parts.length * 0.75 + bonus) * config.pace;
-      return Math.round(seconds * 1000);
+      return Number(((2.0 + actionCount * 0.75 + bonus) * state.pace).toFixed(1));
     }
 
-    function formatTime(ms) {
-      const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const s = String(totalSec % 60).padStart(2, "0");
-      return `${m}:${s}`;
+    function formatTime(secs) {
+      const clamped = Math.max(0, Math.ceil(secs));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
-    function showScreen(screen) {
-      setupScreen.classList.add("hidden");
-      workoutScreen.classList.add("hidden");
-      completeScreen.classList.add("hidden");
-      screen.classList.remove("hidden");
+    function renderRoundPills() {
+      roundPills.innerHTML = "";
+      state.rounds.forEach((_, idx) => {
+        const dot = document.createElement("div");
+        let cls = "h-2 rounded-full transition-all ";
+        if (idx < state.roundIndex) {
+          cls += "w-6 bg-emerald-500";
+        } else if (idx === state.roundIndex && state.phase === "round") {
+          cls += "w-8 bg-rose-500";
+        } else if (idx === state.roundIndex && state.phase === "rest") {
+          cls += "w-6 bg-amber-400";
+        } else {
+          cls += "w-5 bg-slate-800";
+        }
+        dot.className = cls;
+        roundPills.appendChild(dot);
+      });
     }
 
-    function updateRing(strokeColor) {
-      const totalMs = state.phaseTotalSeconds * 1000;
-      const progress = totalMs > 0 ? Math.max(0, Math.min(1, state.phaseRemainingMs / totalMs)) : 0;
-      timerRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
-      if (strokeColor) timerRingProgress.style.stroke = strokeColor;
-      timerDisplay.textContent = formatTime(state.phaseRemainingMs);
+    function showView(view) {
+      setupView.classList.add("hidden");
+      workoutView.classList.add("hidden");
+      completeView.classList.add("hidden");
+      view.classList.remove("hidden");
     }
 
-    function renderHistory() {
-      if (state.history.length === 0) {
-        historyList.innerHTML = `<li class="text-zinc-600 italic">Combos will appear here as called...</li>`;
-        return;
-      }
-      historyList.innerHTML = state.history
-        .slice(0, 3)
-        .map(item => `<li class="truncate"><span class="text-zinc-500 font-bold">#${item.num}</span> ${item.text}</li>`)
-        .join("");
-    }
-
-    function popCallout() {
-      comboDisplay.classList.remove("callout-pop");
-      void comboDisplay.offsetWidth;
-      comboDisplay.classList.add("callout-pop");
-    }
-
-    // =========================================================================
-    // PHASE TRANSITIONS & COMBO CALLING
-    // =========================================================================
+    // ==========================================
+    // WORKOUT PHASES & LOOP
+    // ==========================================
     function startPrep() {
       state.phase = "prep";
-      state.phaseTotalSeconds = PREP_SECONDS;
-      state.phaseRemainingMs = PREP_SECONDS * 1000;
+      state.roundIndex = 0;
+      state.remaining = PREP_SECONDS;
+      state.comboCooldown = 0;
       state.tenSecWarned = false;
-      phaseBadge.textContent = "PREP";
-      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0";
-      roundTitle.textContent = "Get Ready";
+      roundNameEl.textContent = state.rounds[0].name;
+      phaseBadge.textContent = "Get Ready";
+      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30";
       timerSublabel.textContent = "Starting Soon";
-      altTag.classList.add("hidden");
-      upNextDisplay.classList.add("hidden");
-      comboDisplay.textContent = "Get Ready!";
-      updateRing("#10b981");
+      comboCounter.textContent = "Combo #0";
+      poolTag.classList.add("hidden");
+      comboText.textContent = "Hands up. First round starts soon.";
+      timerDisplay.textContent = formatTime(state.remaining);
+      renderRoundPills();
       speakText("Get ready. Workout starts in 5 seconds.");
     }
 
-    function startRound(index) {
+    function startRound(idx) {
       state.phase = "round";
-      state.roundIndex = index;
-      state.roundComboCount = 0;
+      state.roundIndex = idx;
+      state.remaining = state.roundSeconds;
+      state.comboNum = 0;
       state.lastCombo = null;
-      state.altPoolIndex = 0;
-      state.phaseTotalSeconds = config.roundSeconds;
-      state.phaseRemainingMs = config.roundSeconds * 1000;
-      state.nextCallDelayMs = 1500;
-      const r = state.rounds[index];
-      phaseBadge.textContent = `R${index + 1}/${state.rounds.length}`;
-      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30 shrink-0";
-      roundTitle.textContent = r.name;
+      state.poolIndex = 0;
+      state.comboCooldown = 0.8;
+      state.tenSecWarned = false;
+
+      const rd = state.rounds[idx];
+      roundNameEl.textContent = rd.name;
+      phaseBadge.textContent = `Round ${idx + 1} of ${state.rounds.length}`;
+      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30";
       timerSublabel.textContent = "Work";
-      altTag.classList.add("hidden");
-      upNextDisplay.classList.add("hidden");
-      comboDisplay.textContent = r.name;
-      popCallout();
-      updateRing("#ef4444");
-      playBell(1);
-      speakText(r.name, () => {
-        state.nextCallDelayMs = 600;
-      });
+      comboCounter.textContent = "Combo #0";
+      poolTag.classList.add("hidden");
+      comboText.textContent = "Listen for the callout...";
+      timerDisplay.textContent = formatTime(state.remaining);
+      renderRoundPills();
+
+      ringBell();
+      speakText(rd.name);
     }
 
-    function startRest(nextRoundIndex) {
+    function startRest() {
       state.phase = "rest";
-      state.phaseTotalSeconds = REST_SECONDS;
-      state.phaseRemainingMs = REST_SECONDS * 1000;
+      state.remaining = BREAK_SECONDS;
       state.tenSecWarned = false;
-      const nextRound = state.rounds[nextRoundIndex];
-      phaseBadge.textContent = "REST";
-      phaseBadge.className = "px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0";
-      roundTitle.textContent = `Rest (${REST_SECONDS}s)`;
+      const nextName = state.rounds[state.roundIndex + 1].name;
+      roundNameEl.textContent = `Up next: ${nextName}`;
+      phaseBadge.textContent = "Rest";
+      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
       timerSublabel.textContent = "Recover";
-      altTag.classList.add("hidden");
-      comboDisplay.textContent = `End of Round ${nextRoundIndex}`;
-      upNextDisplay.textContent = `Up next: ${nextRound.name}`;
-      upNextDisplay.classList.remove("hidden");
-      popCallout();
-      updateRing("#f59e0b");
-      playBell(2);
-      speakText(`End of round ${nextRoundIndex}. Rest for one minute.`);
+      comboCounter.textContent = "Break";
+      poolTag.classList.add("hidden");
+      comboText.textContent = "Breathe & shake it out";
+      timerDisplay.textContent = formatTime(state.remaining);
+      renderRoundPills();
+
+      ringBell();
+      speakText(`End of round ${state.roundIndex + 1}. Rest for one minute.`);
     }
 
     function finishWorkout() {
-      cancelSpeech();
       state.running = false;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      state.paused = false;
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
       releaseWakeLock();
-      playBell(3);
+      ringBell();
       speakText("Workout complete. Great work.");
 
-      document.getElementById("summary-style").textContent = STYLE_LABELS[config.style];
-      document.getElementById("summary-structure").textContent = config.structure === "1" ? "Original" : "Movement + Def/Atk";
-      document.getElementById("summary-rounds").textContent = `${state.rounds.length} × ${config.roundSeconds / 60} min`;
-      document.getElementById("summary-combos").textContent = String(state.comboCount);
-      showScreen(completeScreen);
+      const styleName = state.style.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+      const mins = Math.round(state.roundSeconds / 60);
+      completeSummary.textContent = `${styleName} • ${state.rounds.length} × ${mins} min rounds completed.`;
+      showView(completeView);
     }
 
     function callNextCombo() {
-      const r = state.rounds[state.roundIndex];
-      let pool;
+      const rd = state.rounds[state.roundIndex];
+      let activePool = rd.combos;
       let tag = null;
-      if (r.alternatingPools) {
-        pool = r.alternatingPools[state.altPoolIndex];
-        tag = state.altPoolIndex === 0 ? "R1–3" : "R4–5";
-        state.altPoolIndex = 1 - state.altPoolIndex;
-      } else {
-        pool = r.combos;
+
+      if (rd.alternatingPools) {
+        activePool = rd.alternatingPools[state.poolIndex];
+        tag = state.poolIndex === 0 ? "R1-3" : "R4-5";
+        state.poolIndex = 1 - state.poolIndex;
       }
 
-      const choices = pool.filter(c => c !== state.lastCombo);
+      const choices = activePool.filter((c) => c !== state.lastCombo);
       const combo = choices[Math.floor(Math.random() * choices.length)];
       state.lastCombo = combo;
-      state.comboCount += 1;
-      state.roundComboCount += 1;
+      state.comboNum += 1;
 
       const chunks = getComboChunks(combo, state.roundIndex);
-      const displayText = chunks.length > 1 ? chunks.join(" | ") : combo;
-
+      comboCounter.textContent = `Combo #${state.comboNum}`;
       if (tag) {
-        altTag.textContent = tag;
-        altTag.classList.remove("hidden");
+        poolTag.textContent = tag;
+        poolTag.classList.remove("hidden");
       } else {
-        altTag.classList.add("hidden");
+        poolTag.classList.add("hidden");
       }
-      comboCounter.textContent = `#${state.roundComboCount}`;
-      comboDisplay.textContent = displayText;
-      popCallout();
+      comboText.textContent = chunks.length > 1 ? chunks.join(" | ") : combo;
 
-      state.history.unshift({ num: state.roundComboCount, text: tag ? `[${tag}] ${displayText}` : displayText });
-      renderHistory();
-
-      const pauseMs = estimateExecutionMs(combo);
-      if (chunks.length > 1) {
-        speakChunks(chunks, () => {
-          state.nextCallDelayMs = pauseMs;
-        });
-      } else {
-        speakText(combo, () => {
-          state.nextCallDelayMs = pauseMs;
-        });
-      }
-      // Fallback delay in case TTS callbacks fail on mobile
-      state.nextCallDelayMs = pauseMs + 4000;
+      const execPause = estimateExecutionTime(combo);
+      speakChunks(chunks, () => {
+        if (state.running && !state.paused && state.phase === "round") {
+          state.comboCooldown = execPause;
+        }
+      });
     }
 
-    // =========================================================================
-    // MAIN LOOP
-    // =========================================================================
     function tick(now) {
       if (!state.running) return;
-      const dt = Math.min(250, Math.max(0, now - state.lastTickTime));
+      const dt = Math.min(0.25, (now - state.lastTickTime) / 1000);
       state.lastTickTime = now;
 
       if (!state.paused) {
-        state.phaseRemainingMs -= dt;
+        state.remaining -= dt;
+        timerDisplay.textContent = formatTime(state.remaining);
 
-        if (state.phase === "rest" && !state.tenSecWarned && state.phaseRemainingMs <= 10000 && state.phaseRemainingMs > 0) {
-          state.tenSecWarned = true;
-          speakText("Ten seconds.");
-        }
-
-        if (state.phase === "round" && !state.isSpeaking && state.phaseRemainingMs > 3000) {
-          state.nextCallDelayMs -= dt;
-          if (state.nextCallDelayMs <= 0) {
-            callNextCombo();
-          }
-        }
-
-        if (state.phaseRemainingMs <= 0) {
-          cancelSpeech();
-          if (state.phase === "prep") {
+        if (state.phase === "prep") {
+          if (state.remaining <= 0) {
             startRound(0);
-          } else if (state.phase === "round") {
-            if (state.roundIndex + 1 < state.rounds.length) {
-              startRest(state.roundIndex + 1);
+          }
+        } else if (state.phase === "round") {
+          if (!state.isSpeaking && state.remaining > 3) {
+            state.comboCooldown -= dt;
+            if (state.comboCooldown <= 0) {
+              callNextCombo();
+            }
+          }
+          if (state.remaining <= 0) {
+            cancelSpeech();
+            if (state.roundIndex < state.rounds.length - 1) {
+              startRest();
             } else {
               finishWorkout();
               return;
             }
-          } else if (state.phase === "rest") {
+          }
+        } else if (state.phase === "rest") {
+          if (!state.tenSecWarned && state.remaining <= 10) {
+            state.tenSecWarned = true;
+            speakText("Ten seconds.");
+          }
+          if (state.remaining <= 0) {
+            cancelSpeech();
             startRound(state.roundIndex + 1);
           }
         }
-
-        updateRing();
       }
 
       state.rafId = requestAnimationFrame(tick);
     }
 
-    // =========================================================================
-    // WORKOUT CONTROLS
-    // =========================================================================
+    // ==========================================
+    // CONTROL BUTTON HANDLERS
+    // ==========================================
     startBtn.addEventListener("click", () => {
       unlockAudio();
       requestWakeLock();
-      state.rounds = buildRounds(config.style, config.structure);
-      state.roundIndex = 0;
-      state.comboCount = 0;
-      state.roundComboCount = 0;
-      state.history = [];
+      state.rounds = buildRounds(state.style, state.structure);
       state.running = true;
       state.paused = false;
       pauseBtnText.textContent = "Pause";
-      comboCounter.textContent = "#0";
-      renderHistory();
-      showScreen(workoutScreen);
+      showView(workoutView);
       startPrep();
       state.lastTickTime = performance.now();
       state.rafId = requestAnimationFrame(tick);
@@ -1916,6 +1806,7 @@
         cancelSpeech();
         timerSublabel.textContent = "Paused";
       } else {
+        unlockAudio();
         state.lastTickTime = performance.now();
         timerSublabel.textContent = state.phase === "round" ? "Work" : state.phase === "rest" ? "Recover" : "Starting Soon";
       }
@@ -1927,8 +1818,8 @@
       if (state.phase === "prep") {
         startRound(0);
       } else if (state.phase === "round") {
-        if (state.roundIndex + 1 < state.rounds.length) {
-          startRest(state.roundIndex + 1);
+        if (state.roundIndex < state.rounds.length - 1) {
+          startRest();
         } else {
           finishWorkout();
         }
@@ -1937,17 +1828,20 @@
       }
     });
 
-    stopBtn.addEventListener("click", () => {
-      cancelSpeech();
+    endBtn.addEventListener("click", () => {
       state.running = false;
       state.paused = false;
-      if (state.rafId) cancelAnimationFrame(state.rafId);
+      cancelSpeech();
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
       releaseWakeLock();
-      showScreen(setupScreen);
+      showView(setupView);
     });
 
-    backToSetupBtn.addEventListener("click", () => {
-      showScreen(setupScreen);
+    doneBtn.addEventListener("click", () => {
+      showView(setupView);
     });
   </script>
 </body>
