@@ -1376,22 +1376,36 @@
     // =========================================================================
     // AUDIO: WEB AUDIO BOXING BELL + SPEECH SYNTHESIS
     // =========================================================================
+    let activeUtterance = null; // Prevents iOS Safari from garbage-collecting active speech
+
     function unlockAudio() {
       try {
         if (!audioCtx) {
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (AudioContextClass) audioCtx = new AudioContextClass();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          // Play a 1-sample silent buffer to fully unlock Web Audio on iOS
+          const buffer = audioCtx.createBuffer(1, 1, 22050);
+          const source = audioCtx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(audioCtx.destination);
+          source.start(0);
         }
       } catch (e) {}
 
       if ("speechSynthesis" in window) {
         try {
-          window.speechSynthesis.cancel();
-          const warmup = new SpeechSynthesisUtterance("");
-          warmup.volume = 0;
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          // Warm up iOS speechSynthesis without calling cancel() right before speak()
+          const warmup = new SpeechSynthesisUtterance(" ");
+          warmup.volume = 0.01;
+          warmup.rate = 2;
           window.speechSynthesis.speak(warmup);
         } catch (e) {}
       }
@@ -1442,22 +1456,30 @@
       const sessionId = ++state.speechSessionId;
       state.isSpeaking = true;
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         const utter = new SpeechSynthesisUtterance(text);
+        activeUtterance = utter;
+        utter.lang = "en-US";
         utter.rate = 1.05;
         utter.pitch = 1.0;
+        utter.volume = 1.0;
         utter.onend = () => {
           if (state.speechSessionId !== sessionId) return;
+          activeUtterance = null;
           state.isSpeaking = false;
           if (onDone) onDone();
         };
         utter.onerror = () => {
           if (state.speechSessionId !== sessionId) return;
+          activeUtterance = null;
           state.isSpeaking = false;
           if (onDone) onDone();
         };
         window.speechSynthesis.speak(utter);
       } catch (e) {
+        activeUtterance = null;
         state.isSpeaking = false;
         if (onDone) onDone();
       }
@@ -1496,15 +1518,21 @@
       const speakAt = (i) => {
         if (state.speechSessionId !== sessionId) return;
         if (i >= chunks.length) {
+          activeUtterance = null;
           state.isSpeaking = false;
           if (onDone) onDone();
           return;
         }
         try {
-          window.speechSynthesis.cancel();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
           const utter = new SpeechSynthesisUtterance(chunks[i]);
+          activeUtterance = utter;
+          utter.lang = "en-US";
           utter.rate = 1.05;
           utter.pitch = 1.0;
+          utter.volume = 1.0;
           const next = () => {
             if (state.speechSessionId !== sessionId) return;
             if (i + 1 < chunks.length) {
@@ -1513,6 +1541,7 @@
                 speakAt(i + 1);
               }, CHUNK_PAUSE_MS);
             } else {
+              activeUtterance = null;
               state.isSpeaking = false;
               if (onDone) onDone();
             }
@@ -1521,6 +1550,7 @@
           utter.onerror = next;
           window.speechSynthesis.speak(utter);
         } catch (e) {
+          activeUtterance = null;
           next();
         }
       };
