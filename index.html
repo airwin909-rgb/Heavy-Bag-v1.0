@@ -97,6 +97,11 @@
             <div class="font-bold text-sm">Custom Workout</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Choose your own structure for each of the 6 rounds</div>
           </button>
+          <button type="button" id="kickDefStructureBtn" data-structure="5"
+            class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Kick Defense Focus</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Check • Evade • Catch/Block • ATK-Def-ATK • Move-Def-ATK • Def-ATK-Move-ATK</div>
+          </button>
         </div>
 
         <!-- Custom 6-Round Builder (Shown when Custom Workout is selected) -->
@@ -1438,6 +1443,295 @@
     };
 
     // ==========================================
+    // WORKOUT DATA — KICK DEFENSE FOCUS (OPTION 5)
+    // ==========================================
+    const KICK_DEF_CHECK_COMBOS = {
+      muay_thai: [
+        "Check left low kick. Rear Low Kick",
+        "Check right low kick. Switch Body Kick",
+        "Check left body kick. Cross, Lead Hook, Rear Low Kick",
+        "Check right body kick. Lead Hook, Cross, Switch Body Kick",
+        "Check left low kick. Jab, Cross, Rear Body Kick",
+        "Check right low kick. Cross, Switch Body Kick",
+        "Check left body kick. Lead Teep, Rear Low Kick",
+        "Check right body kick. Rear Knee, Lead Horizontal Elbow",
+        "Check left low kick. Double Jab, Rear Low Kick",
+        "Check right low kick. Lead Hook, Rear Body Kick",
+        "Check left body kick. Rear Upward Elbow, Lead Hook",
+        "Check right body kick. Jab, Cross, Rear Head Kick",
+        "Check left low kick. Cross, Lead Body Hook, Rear Low Kick",
+        "Check right low kick. Switch Knee, Lead Hook",
+        "Check left body kick. Rear Diagonal Elbow",
+        "Check right body kick. Lead Inside Leg Kick, Cross",
+        "Check left low kick. Jab, Lead Hook, Rear Body Kick",
+        "Check right low kick. Rear Teep, Cross, Lead Hook",
+        "Check left body kick. Switch Body Kick, Cross",
+        "Check right body kick. Double Jab, Rear Knee",
+        "Check left low kick. Cross, Lead Uppercut, Rear Body Kick",
+        "Check right low kick. Jab, Rear Low Kick",
+        "Check left body kick. Lead Hook, Rear Head Kick",
+        "Check right body kick. Cross, Lead Hook, Rear Low Kick",
+        "Check left low kick. Rear Body Kick, Lead Hook",
+      ],
+      japanese_kickboxing: [
+        "Check left low kick. Rear Calf Kick",
+        "Check right low kick. Switch Body Kick",
+        "Check left body kick. Cross, Lead Liver Hook, Rear Calf Kick",
+        "Check right body kick. Lead Hook, Cross, Rear Low Kick",
+        "Check left low kick. Jab, Cross, Rear Body Kick",
+        "Check right low kick. Cross, Lead Hook, Rear Calf Kick",
+        "Check left body kick. Lead Inside Calf Kick, Cross",
+        "Check right body kick. Jumping Switch Knee",
+        "Check left low kick. Double Jab, Rear Calf Kick",
+        "Check right low kick. Lead Liver Hook, Rear Low Kick",
+        "Check left body kick. Overhand Rear, Lead Hook",
+        "Check right body kick. Jab, Cross, Rear Head Kick",
+        "Check left low kick. Cross, Lead Body Hook, Rear Calf Kick",
+        "Check right low kick. Rear Knee, Lead Hook",
+        "Check left body kick. Switch Body Kick, Cross",
+        "Check right body kick. Lead Teep, Cross, Lead Liver Hook",
+        "Check left low kick. Jab, Lead Hook, Rear Body Kick",
+        "Check right low kick. Cross, Switch Low Kick",
+        "Check left body kick. Rear Uppercut, Lead Hook, Rear Calf Kick",
+        "Check right body kick. Double Jab, Rear Body Kick",
+        "Check left low kick. Lead Hook, Cross, Rear Head Kick",
+        "Check right low kick. Jab, Rear Calf Kick",
+        "Check left body kick. Cross, Lead Hook, Switch Body Kick",
+        "Check right body kick. Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Check left low kick. Rear Body Kick, Cross",
+      ],
+      dutch_kickboxing: [
+        "Check left low kick. Heavy Rear Low Kick",
+        "Check right low kick. Switch Low Kick",
+        "Check left body kick. Cross, Lead Hook, Heavy Rear Low Kick",
+        "Check right body kick. Lead Hook, Cross, Switch Low Kick",
+        "Check left low kick. Jab, Cross, Lead Hook, Rear Low Kick",
+        "Check right low kick. Double Jab, Cross, Rear Low Kick",
+        "Check left body kick. Rear Uppercut, Lead Hook, Cross, Rear Low Kick",
+        "Check right body kick. Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Check left low kick. Triple Jab, Cross, Rear Low Kick",
+        "Check right low kick. Cross, Lead Hook, Cross, Heavy Rear Low Kick",
+        "Check left body kick. Overhand Rear, Lead Hook, Rear Low Kick",
+        "Check right body kick. Jab, Lead Hook, Cross, Rear Low Kick",
+        "Check left low kick. Cross, Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Check right low kick. Double Jab, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Check left body kick. Jab, Cross, Rear Body Hook, Rear Low Kick",
+        "Check right body kick. Lead Uppercut, Cross, Lead Hook, Rear Low Kick",
+        "Check left low kick. Jab, Cross, Lead Liver Hook, Rear Low Kick",
+        "Check right low kick. Cross, Lead Hook, Switch Low Kick",
+        "Check left body kick. Jab, Cross, Lead Hook, Cross, Heavy Rear Low Kick",
+        "Check right body kick. Double Jab, Cross, Rear Body Kick",
+        "Check left low kick. Lead Hook, Cross, Lead Hook, Rear Low Kick",
+        "Check right low kick. Jab, Rear Body Hook, Lead Hook, Rear Low Kick",
+        "Check left body kick. Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Check right body kick. Jab, Cross, Lead Uppercut, Rear Low Kick",
+        "Check left low kick. Double Jab, Overhand Rear, Lead Hook, Rear Low Kick",
+      ],
+    };
+
+    const KICK_DEF_EVADE_COMBOS = {
+      muay_thai: [
+        "Evade low kick, pull leg back. Rear Low Kick",
+        "Evade middle kick, pull back. Switch Body Kick",
+        "Evade high kick, lean back. Rear Body Kick",
+        "Evade low kick, pull leg back. Cross, Lead Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Jab, Cross, Rear Body Kick",
+        "Evade high kick, lean back. Lead Teep, Cross, Lead Hook",
+        "Evade low kick, pull leg back. Lead Inside Leg Kick, Cross",
+        "Evade middle kick, pull back. Cross, Switch Body Kick",
+        "Evade high kick, lean back. Rear Head Kick",
+        "Evade low kick, pull leg back. Double Jab, Rear Knee",
+        "Evade middle kick, pull back. Lead Hook, Rear Low Kick",
+        "Evade high kick, lean back. Jab, Rear Horizontal Elbow",
+        "Evade low kick, pull leg back. Cross, Lead Body Hook, Rear Body Kick",
+        "Evade middle kick, pull back. Rear Teep, Jab, Cross",
+        "Evade high kick, lean back. Switch Body Kick, Cross",
+        "Evade low kick, pull leg back. Jab, Lead Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Double Jab, Rear Body Kick",
+        "Evade high kick, lean back. Cross, Lead Hook, Rear Knee",
+        "Evade low kick, pull leg back. Rear Diagonal Elbow",
+        "Evade middle kick, pull back. Lead Teep, Rear Low Kick",
+        "Evade high kick, lean back. Jab, Cross, Switch Knee",
+        "Evade low kick, pull leg back. Cross, Rear Uppercut, Lead Hook",
+        "Evade middle kick, pull back. Lead Hook, Cross, Rear Head Kick",
+        "Evade high kick, lean back. Double Jab, Switch Body Kick",
+        "Evade low kick, pull leg back. Rear Low Kick, Lead Hook, Cross",
+      ],
+      japanese_kickboxing: [
+        "Evade low kick, pull leg back. Rear Calf Kick",
+        "Evade middle kick, pull back. Switch Body Kick",
+        "Evade high kick, lean back. Rear Body Kick",
+        "Evade low kick, pull leg back. Cross, Lead Liver Hook, Rear Calf Kick",
+        "Evade middle kick, pull back. Jab, Cross, Rear Body Kick",
+        "Evade high kick, lean back. Double Jab, Rear Calf Kick",
+        "Evade low kick, pull leg back. Lead Inside Calf Kick, Cross",
+        "Evade middle kick, pull back. Cross, Lead Hook, Rear Calf Kick",
+        "Evade high kick, lean back. Rear Head Kick",
+        "Evade low kick, pull leg back. Jab, Cross, Jumping Switch Knee",
+        "Evade middle kick, pull back. Lead Liver Hook, Rear Low Kick",
+        "Evade high kick, lean back. Overhand Rear, Lead Hook",
+        "Evade low kick, pull leg back. Cross, Lead Body Hook, Rear Calf Kick",
+        "Evade middle kick, pull back. Lead Teep, Cross, Lead Hook",
+        "Evade high kick, lean back. Switch Body Kick, Cross",
+        "Evade low kick, pull leg back. Jab, Lead Liver Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Double Jab, Rear Body Kick",
+        "Evade high kick, lean back. Cross, Switch Low Kick",
+        "Evade low kick, pull leg back. Rear Uppercut, Lead Hook, Rear Calf Kick",
+        "Evade middle kick, pull back. Jab, Rear Calf Kick",
+        "Evade high kick, lean back. Cross, Lead Hook, Rear Head Kick",
+        "Evade low kick, pull leg back. Lead Hook, Cross, Rear Body Kick",
+        "Evade middle kick, pull back. Double Jab, Overhand Rear",
+        "Evade high kick, lean back. Spinning Back Kick",
+        "Evade low kick, pull leg back. Rear Calf Kick, Lead Hook, Cross",
+      ],
+      dutch_kickboxing: [
+        "Evade low kick, pull leg back. Heavy Rear Low Kick",
+        "Evade middle kick, pull back. Switch Low Kick",
+        "Evade high kick, lean back. Jab, Cross, Lead Hook, Rear Low Kick",
+        "Evade low kick, pull leg back. Cross, Lead Hook, Heavy Rear Low Kick",
+        "Evade middle kick, pull back. Double Jab, Cross, Rear Low Kick",
+        "Evade high kick, lean back. Cross, Lead Hook, Cross, Switch Low Kick",
+        "Evade low kick, pull leg back. Lead Hook, Cross, Rear Low Kick",
+        "Evade middle kick, pull back. Jab, Cross, Lead Body Hook, Rear Low Kick",
+        "Evade high kick, lean back. Overhand Rear, Lead Hook, Rear Low Kick",
+        "Evade low kick, pull leg back. Triple Jab, Cross, Rear Low Kick",
+        "Evade middle kick, pull back. Rear Uppercut, Lead Hook, Cross, Rear Low Kick",
+        "Evade high kick, lean back. Jab, Lead Hook, Cross, Heavy Rear Low Kick",
+        "Evade low kick, pull leg back. Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Cross, Lead Body Hook, Rear Low Kick",
+        "Evade high kick, lean back. Double Jab, Cross, Lead Hook, Switch Low Kick",
+        "Evade low kick, pull leg back. Jab, Rear Body Hook, Lead Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Lead Uppercut, Cross, Lead Hook, Rear Low Kick",
+        "Evade high kick, lean back. Cross, Lead Hook, Rear Body Kick",
+        "Evade low kick, pull leg back. Jab, Cross, Lead Liver Hook, Rear Low Kick",
+        "Evade middle kick, pull back. Double Jab, Overhand Rear, Rear Low Kick",
+        "Evade high kick, lean back. Lead Hook, Cross, Lead Hook, Heavy Rear Low Kick",
+        "Evade low kick, pull leg back. Jab, Cross, Rear Uppercut, Rear Low Kick",
+        "Evade middle kick, pull back. Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Evade high kick, lean back. Jab, Cross, Jab, Cross, Rear Low Kick",
+        "Evade low kick, pull leg back. Double Jab, Cross, Lead Body Hook, Rear Low Kick",
+      ],
+    };
+
+    const KICK_DEF_CATCH_BLOCK_COMBOS = {
+      muay_thai: [
+        "Catch left body kick. Cross, Lead Hook, Rear Low Kick",
+        "Catch right body kick. Lead Hook, Cross, Switch Body Kick",
+        "Catch left body kick. Rear Straight, Rear Knee",
+        "Catch right body kick. Jab, Rear Low Kick",
+        "Catch left body kick. Cross, Switch Body Kick",
+        "Catch right body kick. Lead Hook, Rear Body Kick",
+        "Catch left body kick. Rear Horizontal Elbow, Rear Knee",
+        "Catch right body kick. Lead Horizontal Elbow, Rear Low Kick",
+        "Catch left body kick. Cross, Lead Body Hook, Rear Low Kick",
+        "Catch right body kick. Double Jab, Rear Body Kick",
+        "Catch left body kick. Rear Low Kick, Lead Hook, Cross",
+        "Catch right body kick. Switch Knee, Cross",
+        "Catch left body kick. Overhand Rear, Rear Low Kick",
+        "Catch right body kick. Lead Uppercut, Cross, Rear Body Kick",
+        "Catch left body kick. Rear Upward Elbow, Lead Hook",
+        "Catch right body kick. Cross, Lead Hook, Rear Head Kick",
+        "Catch left body kick. Lead Inside Leg Kick, Cross",
+        "Catch right body kick. Rear Knee, Lead Hook",
+        "Catch left body kick. Jab, Cross, Rear Low Kick",
+        "Catch right body kick. Lead Body Hook, Rear Body Kick",
+        "Catch left body kick. Cross, Rear Diagonal Elbow",
+        "Catch right body kick. Double Jab, Rear Low Kick",
+        "Catch left body kick. Lead Hook, Rear Knee",
+        "Catch right body kick. Cross, Switch Body Kick, Cross",
+        "Catch left body kick. Rear Body Kick, Lead Hook",
+      ],
+      japanese_kickboxing: [
+        "Dutch block left body kick. Rear Calf Kick",
+        "Dutch block right body kick. Switch Body Kick",
+        "Dutch block left body kick. Cross, Lead Liver Hook, Rear Calf Kick",
+        "Dutch block right body kick. Lead Hook, Cross, Rear Low Kick",
+        "Dutch block left body kick. Rear Calf Kick, Lead Hook, Cross",
+        "Dutch block right body kick. Jab, Cross, Rear Body Kick",
+        "Dutch block left body kick. Overhand Rear, Lead Hook, Rear Calf Kick",
+        "Dutch block right body kick. Lead Liver Hook, Rear Low Kick",
+        "Dutch block left body kick. Cross, Lead Hook, Switch Body Kick",
+        "Dutch block right body kick. Double Jab, Rear Calf Kick",
+        "Dutch block left body kick. Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Dutch block right body kick. Lead Inside Calf Kick, Cross",
+        "Dutch block left body kick. Jab, Cross, Jumping Switch Knee",
+        "Dutch block right body kick. Cross, Lead Body Hook, Rear Calf Kick",
+        "Dutch block left body kick. Lead Hook, Cross, Rear Head Kick",
+        "Dutch block right body kick. Rear Body Kick, Cross",
+        "Dutch block left body kick. Double Jab, Lead Liver Hook, Rear Low Kick",
+        "Dutch block right body kick. Cross, Switch Low Kick, Lead Hook",
+        "Dutch block left body kick. Lead Body Hook, Lead Head Hook, Rear Calf Kick",
+        "Dutch block right body kick. Jab, Lead Hook, Rear Body Kick",
+        "Dutch block left body kick. Cross, Rear Calf Kick",
+        "Dutch block right body kick. Lead Teep, Cross, Lead Hook",
+        "Dutch block left body kick. Jab, Cross, Lead Hook, Rear Calf Kick",
+        "Dutch block right body kick. Rear Knee, Lead Hook, Cross",
+        "Dutch block left body kick. Switch Body Kick, Cross, Rear Low Kick",
+      ],
+      dutch_kickboxing: [
+        "Dutch block left body kick. Heavy Rear Low Kick",
+        "Dutch block right body kick. Switch Low Kick",
+        "Dutch block left body kick. Cross, Lead Hook, Heavy Rear Low Kick",
+        "Dutch block right body kick. Lead Hook, Cross, Switch Low Kick",
+        "Dutch block left body kick. Rear Low Kick, Lead Hook, Cross",
+        "Dutch block right body kick. Jab, Cross, Lead Hook, Rear Low Kick",
+        "Dutch block left body kick. Double Jab, Cross, Rear Low Kick",
+        "Dutch block right body kick. Rear Uppercut, Lead Hook, Cross, Rear Low Kick",
+        "Dutch block left body kick. Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Dutch block right body kick. Cross, Lead Hook, Cross, Heavy Rear Low Kick",
+        "Dutch block left body kick. Overhand Rear, Lead Hook, Rear Low Kick",
+        "Dutch block right body kick. Jab, Lead Hook, Cross, Switch Low Kick",
+        "Dutch block left body kick. Cross, Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Dutch block right body kick. Double Jab, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Dutch block left body kick. Jab, Cross, Rear Body Hook, Rear Low Kick",
+        "Dutch block right body kick. Lead Uppercut, Cross, Lead Hook, Rear Low Kick",
+        "Dutch block left body kick. Triple Jab, Cross, Rear Low Kick",
+        "Dutch block right body kick. Cross, Lead Hook, Rear Body Kick",
+        "Dutch block left body kick. Jab, Cross, Lead Liver Hook, Rear Low Kick",
+        "Dutch block right body kick. Lead Hook, Cross, Lead Hook, Heavy Rear Low Kick",
+        "Dutch block left body kick. Double Jab, Overhand Rear, Rear Low Kick",
+        "Dutch block right body kick. Jab, Rear Body Hook, Lead Hook, Rear Low Kick",
+        "Dutch block left body kick. Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Dutch block right body kick. Jab, Cross, Lead Uppercut, Switch Low Kick",
+        "Dutch block left body kick. Lead Body Hook, Cross, Lead Hook, Rear Low Kick",
+      ],
+    };
+
+    const KICK_DEF_LEAD_ATTACKS = {
+      muay_thai: [
+        "Jab", "Double Jab", "Jab, Cross", "Lead Teep", "Rear Teep",
+        "Jab, Rear Low Kick", "Jab, Cross, Switch Body Kick", "Jab, Lead Hook",
+        "Cross, Lead Hook", "Lead Inside Leg Kick, Cross", "Jab, Cross, Lead Hook",
+        "Double Jab, Cross", "Lead Hook, Rear Low Kick", "Jab, Rear Body Kick",
+        "Fake Teep, Superman Punch",
+      ],
+      japanese_kickboxing: [
+        "Jab", "Double Jab", "Jab, Cross", "Lead Inside Calf Kick", "Lead Teep",
+        "Jab, Rear Calf Kick", "Jab, Cross, Rear Calf Kick", "Jab, Lead Liver Hook",
+        "Cross, Lead Hook", "Lead Calf Kick, Cross", "Jab, Cross, Lead Hook",
+        "Double Jab, Cross", "Lead Hook, Rear Low Kick", "Jab, Rear Body Kick",
+        "Triple Jab",
+      ],
+      dutch_kickboxing: [
+        "Jab", "Double Jab", "Jab, Cross", "Jab, Cross, Lead Hook",
+        "Triple Jab", "Jab, Rear Low Kick", "Cross, Lead Hook",
+        "Double Jab, Cross", "Jab, Lead Hook, Cross", "Lead Hook, Cross",
+        "Jab, Cross, Lead Body Hook", "Jab, Rear Body Hook",
+        "Double Jab, Lead Hook", "Lead Body Hook, Lead Head Hook",
+        "Jab, Cross, Jab, Cross",
+      ],
+    };
+
+    const KICK_DEF_MOVES = [
+      "Step in",
+      "Step out",
+      "Side step left",
+      "Side step right",
+      "Pivot left",
+      "Pivot right",
+    ];
+
+    // ==========================================
     // APP STATE
     // ==========================================
     const state = {
@@ -1492,6 +1786,7 @@
     const skipBtn = document.getElementById("skipBtn");
     const endBtn = document.getElementById("endBtn");
     const doneBtn = document.getElementById("doneBtn");
+    const kickDefStructureBtn = document.getElementById("kickDefStructureBtn");
     const customBuilder = document.getElementById("customBuilder");
     const customRoundSelects = document.getElementById("customRoundSelects");
     const roundPills = document.getElementById("roundPills");
@@ -1507,7 +1802,7 @@
     // ==========================================
     // CUSTOM ROUND OPTIONS & BUILDER
     // ==========================================
-    const ROUND_TYPE_OPTIONS = [
+    const BASE_ROUND_TYPE_OPTIONS = [
       { id: "step_in", label: "Step In - ATK" },
       { id: "step_out", label: "Step Out - ATK" },
       { id: "sideways", label: "Step Sideways / Off - ATK" },
@@ -1522,9 +1817,31 @@
       { id: "feint_atk_move_atk", label: "Feint / Fake - ATK - MOVE - ATK" },
     ];
 
+    const KICK_DEF_ROUND_TYPE_OPTIONS = [
+      { id: "kick_check_atk", label: "Check - ATK" },
+      { id: "kick_evade_atk", label: "Evade - ATK" },
+      { id: "kick_catch_block_atk", label: "Catch / Dutch Block - ATK" },
+      { id: "atk_defend_kick_atk", label: "ATK - Defend Kick - ATK" },
+      { id: "move_defend_kick_atk", label: "Move - Defend Kick - ATK" },
+      { id: "defend_kick_atk_move_atk", label: "Defend Kick - ATK - Move - ATK" },
+    ];
+
+    function getAvailableRoundTypeOptions() {
+      if (state.style === "boxing") return BASE_ROUND_TYPE_OPTIONS;
+      return BASE_ROUND_TYPE_OPTIONS.concat(KICK_DEF_ROUND_TYPE_OPTIONS);
+    }
+
     function renderCustomRoundSelectors() {
+      const options = getAvailableRoundTypeOptions();
+      const validIds = new Set(options.map((o) => o.id));
       customRoundSelects.innerHTML = "";
+
       state.customRoundTypes.forEach((selectedType, idx) => {
+        if (!validIds.has(selectedType)) {
+          selectedType = "step_in";
+          state.customRoundTypes[idx] = selectedType;
+        }
+
         const row = document.createElement("div");
         row.className = "flex items-center gap-2";
 
@@ -1535,10 +1852,15 @@
         const select = document.createElement("select");
         select.className =
           "flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-100 focus:outline-none focus:border-rose-500";
-        ROUND_TYPE_OPTIONS.forEach((opt) => {
+        options.forEach((opt) => {
           const option = document.createElement("option");
           option.value = opt.id;
-          option.textContent = opt.label;
+          option.textContent =
+            opt.id === "kick_catch_block_atk"
+              ? state.style === "muay_thai"
+                ? "Catch Body Kick - ATK"
+                : "Dutch Block Body Kick - ATK"
+              : opt.label;
           if (opt.id === selectedType) option.selected = true;
           select.appendChild(option);
         });
@@ -1581,6 +1903,19 @@
       btn.addEventListener("click", () => {
         state.style = btn.dataset.style;
         setActiveClasses(document.querySelectorAll(".style-btn"), btn);
+        if (state.style === "boxing") {
+          kickDefStructureBtn.classList.add("hidden");
+          if (state.structure === "5") {
+            state.structure = "1";
+            setActiveClasses(
+              document.querySelectorAll(".structure-btn"),
+              document.querySelector('.structure-btn[data-structure="1"]')
+            );
+          }
+        } else {
+          kickDefStructureBtn.classList.remove("hidden");
+        }
+        renderCustomRoundSelectors();
       });
     });
 
@@ -1785,13 +2120,16 @@
         return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
       }
       if (chunkMode === "full_seq" && parts.length === 5) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`, parts[4]];
+        return [`${parts[0]}.`, `${parts[1]}. ${parts[2]}.`, `${parts[3]}. ${parts[4]}.`];
       }
       if (chunkMode === "atk_feint_atk" && parts.length === 3) {
-        return [`${parts[0]}. ${parts[1]}.`, parts[2]];
+        return [parts[0], `${parts[1]}. ${parts[2]}.`];
       }
       if (chunkMode === "feint_atk_move_atk" && parts.length === 4) {
         return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
+      }
+      if (chunkMode === "def_atk_move_atk" && parts.length >= 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
       }
 
       return [combo];
@@ -1931,6 +2269,58 @@
           return { name: `Round ${roundNumber}: ATK - Feint / Fake - ATK`, combos: ATK_FEINT_ATK_COMBOS[discipline], chunkMode: "atk_feint_atk" };
         case "feint_atk_move_atk":
           return { name: `Round ${roundNumber}: Feint / Fake - ATK - MOVE - ATK`, combos: FEINT_ATK_MOVE_ATK_COMBOS[discipline], chunkMode: "feint_atk_move_atk" };
+        case "kick_check_atk":
+          return { name: `Round ${roundNumber}: Check - ATK`, combos: KICK_DEF_CHECK_COMBOS[discipline] };
+        case "kick_evade_atk":
+          return { name: `Round ${roundNumber}: Evade - ATK`, combos: KICK_DEF_EVADE_COMBOS[discipline] };
+        case "kick_catch_block_atk": {
+          const r3Label =
+            discipline === "muay_thai"
+              ? "Catch Body Kick - ATK"
+              : "Dutch Block Body Kick - ATK";
+          return { name: `Round ${roundNumber}: ${r3Label}`, combos: KICK_DEF_CATCH_BLOCK_COMBOS[discipline] };
+        }
+        case "atk_defend_kick_atk": {
+          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
+            .concat(KICK_DEF_EVADE_COMBOS[discipline])
+            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
+          const leadAtks = KICK_DEF_LEAD_ATTACKS[discipline];
+          return {
+            name: `Round ${roundNumber}: ATK - Defend Kick - ATK`,
+            generator: () => {
+              const atk = leadAtks[Math.floor(Math.random() * leadAtks.length)];
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              return `${atk}. ${defAtk}`;
+            },
+          };
+        }
+        case "move_defend_kick_atk": {
+          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
+            .concat(KICK_DEF_EVADE_COMBOS[discipline])
+            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
+          return {
+            name: `Round ${roundNumber}: Move - Defend Kick - ATK`,
+            generator: () => {
+              const move = KICK_DEF_MOVES[Math.floor(Math.random() * KICK_DEF_MOVES.length)];
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              return `${move}. ${defAtk}`;
+            },
+          };
+        }
+        case "defend_kick_atk_move_atk": {
+          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
+            .concat(KICK_DEF_EVADE_COMBOS[discipline])
+            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
+          return {
+            name: `Round ${roundNumber}: Defend Kick - ATK - Move - ATK`,
+            chunkMode: "def_atk_move_atk",
+            generator: () => {
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              const moveAtk = poolMovement[Math.floor(Math.random() * poolMovement.length)];
+              return `${defAtk}. ${moveAtk}`;
+            },
+          };
+        }
         default:
           return { name: `Round ${roundNumber}: Step In - ATK`, combos: baseRounds[0].combos };
       }
@@ -1968,6 +2358,52 @@
           "atk_feint_atk",
           "feint_atk_move_atk",
         ].map((t, i) => createRoundByType(discipline, t, i + 1));
+      }
+
+      if (structure === "5" && discipline !== "boxing") {
+        const checks = KICK_DEF_CHECK_COMBOS[discipline];
+        const evades = KICK_DEF_EVADE_COMBOS[discipline];
+        const catchBlocks = KICK_DEF_CATCH_BLOCK_COMBOS[discipline];
+        const r1to3Pool = checks.concat(evades).concat(catchBlocks);
+        const leadAtks = KICK_DEF_LEAD_ATTACKS[discipline];
+        const moveAtkPool = WORKOUTS[discipline][0].combos
+          .concat(WORKOUTS[discipline][1].combos)
+          .concat(WORKOUTS[discipline][2].combos);
+        const r3Label =
+          discipline === "muay_thai"
+            ? "Round 3: Catch Body Kick - ATK"
+            : "Round 3: Dutch Block Body Kick - ATK";
+
+        return [
+          { name: "Round 1: Check - ATK", combos: checks },
+          { name: "Round 2: Evade - ATK", combos: evades },
+          { name: r3Label, combos: catchBlocks },
+          {
+            name: "Round 4: ATK - Defend Kick - ATK",
+            generator: () => {
+              const atk = leadAtks[Math.floor(Math.random() * leadAtks.length)];
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              return `${atk}. ${defAtk}`;
+            },
+          },
+          {
+            name: "Round 5: Move - Defend Kick - ATK",
+            generator: () => {
+              const move = KICK_DEF_MOVES[Math.floor(Math.random() * KICK_DEF_MOVES.length)];
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              return `${move}. ${defAtk}`;
+            },
+          },
+          {
+            name: "Round 6: Defend Kick - ATK - Move - ATK",
+            chunkMode: "def_atk_move_atk",
+            generator: () => {
+              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
+              const moveAtk = moveAtkPool[Math.floor(Math.random() * moveAtkPool.length)];
+              return `${defAtk}. ${moveAtk}`;
+            },
+          },
+        ];
       }
 
       return state.customRoundTypes.map((t, i) => createRoundByType(discipline, t, i + 1));
@@ -2090,17 +2526,25 @@
 
     function callNextCombo() {
       const rd = state.rounds[state.roundIndex];
-      let activePool = rd.combos;
+      let combo = null;
       let tag = null;
 
-      if (rd.alternatingPools) {
-        activePool = rd.alternatingPools[state.poolIndex];
-        tag = state.poolIndex === 0 ? "R1-3" : "R4-5";
-        state.poolIndex = 1 - state.poolIndex;
+      if (rd.generator) {
+        for (let i = 0; i < 5; i++) {
+          combo = rd.generator();
+          if (combo !== state.lastCombo) break;
+        }
+      } else {
+        let activePool = rd.combos;
+        if (rd.alternatingPools) {
+          activePool = rd.alternatingPools[state.poolIndex];
+          tag = state.poolIndex === 0 ? "R1-3" : "R4-5";
+          state.poolIndex = 1 - state.poolIndex;
+        }
+        const choices = activePool.filter((c) => c !== state.lastCombo);
+        combo = choices[Math.floor(Math.random() * choices.length)];
       }
 
-      const choices = activePool.filter((c) => c !== state.lastCombo);
-      const combo = choices[Math.floor(Math.random() * choices.length)];
       state.lastCombo = combo;
       state.comboNum += 1;
 
