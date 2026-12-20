@@ -102,6 +102,11 @@
             <div class="font-bold text-sm">Kick Defense Focus</div>
             <div class="text-[11px] text-slate-400 mt-0.5">Check • Evade • Catch/Block • ATK-Def-ATK • Move-Def-ATK • Def-ATK-Move-ATK</div>
           </button>
+          <button type="button" id="stanceSwitchStructureBtn" data-structure="6"
+            class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Stance Switching</div>
+            <div class="text-[11px] text-slate-400 mt-0.5" id="stanceSwitchSubtitle">Haggerty / Yoza style • Switch combos, angles & defense</div>
+          </button>
         </div>
 
         <!-- Custom 6-Round Builder (Shown when Custom Workout is selected) -->
@@ -1822,6 +1827,353 @@
     ];
 
     // ==========================================
+    // WORKOUT DATA — STANCE SWITCHING (OPTION 6)
+    // Muay Thai (Jonathan Haggerty) & Japanese KB (Yuki Yoza)
+    // ==========================================
+    const STANCE_SWITCH_WORKOUTS = {
+      muay_thai: [
+        // Round 1: ATK - Switch Stance (Jonathan Haggerty inspired)
+        [
+          "Jab. Switch stance",
+          "Double Jab. Switch stance",
+          "Jab, Cross. Switch stance",
+          "Lead Teep. Switch stance",
+          "Rear Teep. Switch stance",
+          "Jab, Rear Low Kick. Switch stance",
+          "Lead Inside Leg Kick. Switch stance",
+          "Jab, Cross, Lead Hook. Switch stance",
+          "Cross, Lead Hook. Switch stance",
+          "Rear Body Kick. Switch stance",
+          "Jab, Lead Body Hook. Switch stance",
+          "Lead Horizontal Elbow. Switch stance",
+          "Rear Upward Elbow. Switch stance",
+          "Jab, Rear Knee. Switch stance",
+          "Fake Teep, Superman Punch. Switch stance",
+          "Jab, Cross, Rear Low Kick. Switch stance",
+          "Lead Hook, Cross. Switch stance",
+          "Double Jab, Lead Teep. Switch stance",
+          "Rear Low Kick, Lead Hook. Switch stance",
+          "Jab, Cross, Rear Body Kick. Switch stance",
+          "Lead Teep, Jab. Switch stance",
+          "Rear Diagonal Elbow. Switch stance",
+          "Jab, Lead Uppercut. Switch stance",
+          "Cross, Rear Low Kick. Switch stance",
+          "Jab, Cross, Lead Horizontal Elbow. Switch stance",
+        ],
+        // Round 2: Switch Stance - ATK
+        [
+          "Switch stance. Lead Teep",
+          "Switch stance. Rear Body Kick",
+          "Switch stance. Jab, Cross",
+          "Switch stance. Rear Low Kick",
+          "Switch stance. Double Jab, Rear Knee",
+          "Switch stance. Cross, Lead Hook",
+          "Switch stance. Lead Horizontal Elbow",
+          "Switch stance. Rear Upward Elbow, Lead Hook",
+          "Switch stance. Jab, Cross, Rear Body Kick",
+          "Switch stance. Lead Inside Leg Kick, Cross",
+          "Switch stance. Rear Head Kick",
+          "Switch stance. Jab, Rear Low Kick",
+          "Switch stance. Cross, Lead Hook, Rear Low Kick",
+          "Switch stance. Lead Hook, Rear Body Kick",
+          "Switch stance. Rear Teep, Jab, Cross",
+          "Switch stance. Jab, Lead Body Hook, Rear Knee",
+          "Switch stance. Cross, Rear Elbow",
+          "Switch stance. Double Jab, Cross, Rear Low Kick",
+          "Switch stance. Lead Teep, Rear Body Kick",
+          "Switch stance. Rear Uppercut, Lead Hook",
+          "Switch stance. Jab, Cross, Lead Hook, Rear Head Kick",
+          "Switch stance. Lead Hook, Cross, Rear Low Kick",
+          "Switch stance. Rear Diagonal Elbow, Rear Knee",
+          "Switch stance. Jab, Cross, Rear Teep",
+          "Switch stance. Fake Teep, Rear Body Kick",
+        ],
+        // Round 3: ATK - Switch Stance - ATK (pause after switch stance)
+        [
+          "Jab, Cross. Switch stance. Rear Body Kick",
+          "Lead Teep. Switch stance. Cross, Lead Hook",
+          "Jab. Switch stance. Lead Inside Leg Kick, Cross",
+          "Double Jab. Switch stance. Rear Low Kick",
+          "Jab, Rear Low Kick. Switch stance. Lead Horizontal Elbow",
+          "Lead Inside Leg Kick. Switch stance. Rear Body Kick",
+          "Cross, Lead Hook. Switch stance. Rear Knee",
+          "Jab, Cross, Lead Hook. Switch stance. Rear Head Kick",
+          "Rear Teep. Switch stance. Jab, Cross, Rear Low Kick",
+          "Jab, Lead Hook. Switch stance. Rear Body Kick",
+          "Fake Teep, Superman Punch. Switch stance. Rear Low Kick",
+          "Jab, Cross. Switch stance. Lead Teep, Rear Knee",
+          "Rear Body Kick. Switch stance. Cross, Lead Hook",
+          "Double Jab, Cross. Switch stance. Rear Body Kick",
+          "Jab, Lead Body Hook. Switch stance. Rear Upward Elbow",
+          "Lead Teep, Jab. Switch stance. Rear Low Kick",
+          "Cross, Rear Low Kick. Switch stance. Lead Hook, Cross",
+          "Jab. Switch stance. Rear Diagonal Elbow, Rear Knee",
+          "Lead Hook, Cross. Switch stance. Rear Body Kick",
+          "Jab, Cross. Switch stance. Cross, Lead Hook, Rear Low Kick",
+          "Rear Low Kick. Switch stance. Double Jab, Rear Teep",
+          "Jab, Rear Knee. Switch stance. Lead Horizontal Elbow",
+          "Double Jab. Switch stance. Lead Hook, Rear Head Kick",
+          "Cross. Switch stance. Lead Teep, Rear Body Kick",
+          "Jab, Cross, Rear Low Kick. Switch stance. Cross, Lead Hook",
+        ],
+        // Round 4: Switch Stance - ATK - Move - ATK (pause after first ATK)
+        [
+          "Switch stance. Jab, Cross. Step out. Lead Teep",
+          "Switch stance. Rear Body Kick. Step off to the lead side. Cross, Lead Hook",
+          "Switch stance. Lead Teep. Step in. Rear Elbow, Rear Knee",
+          "Switch stance. Jab, Rear Low Kick. Step sideways. Rear Body Kick",
+          "Switch stance. Cross, Lead Hook. Pivot off. Rear Low Kick",
+          "Switch stance. Double Jab. Step out. Rear Teep",
+          "Switch stance. Lead Inside Leg Kick. Step in. Cross, Lead Hook, Rear Knee",
+          "Switch stance. Rear Low Kick. Step off to the rear side. Jab, Cross",
+          "Switch stance. Lead Horizontal Elbow. Step out. Lead Teep",
+          "Switch stance. Jab, Cross, Lead Hook. Step sideways. Rear Body Kick",
+          "Switch stance. Cross. Step off to the lead side. Rear Head Kick",
+          "Switch stance. Rear Teep. Step in. Jab, Cross, Rear Low Kick",
+          "Switch stance. Lead Hook, Cross. Pivot off. Rear Body Kick",
+          "Switch stance. Jab, Rear Knee. Step out. Double Jab, Rear Low Kick",
+          "Switch stance. Rear Upward Elbow. Step sideways. Cross, Lead Hook",
+          "Switch stance. Double Jab, Cross. Step out. Lead Teep",
+          "Switch stance. Rear Body Kick. Step in. Lead Horizontal Elbow",
+          "Switch stance. Jab, Lead Body Hook. Step off to the lead side. Rear Low Kick",
+          "Switch stance. Cross, Rear Low Kick. Step out. Rear Teep",
+          "Switch stance. Lead Teep, Cross. Pivot off. Rear Body Kick",
+          "Switch stance. Jab. Step in. Rear Diagonal Elbow, Rear Knee",
+          "Switch stance. Lead Hook. Step off to the rear side. Cross, Rear Low Kick",
+          "Switch stance. Double Jab, Rear Low Kick. Step out. Lead Teep",
+          "Switch stance. Cross, Lead Uppercut. Step sideways. Rear Body Kick",
+          "Switch stance. Rear Head Kick. Step out. Jab, Cross",
+        ],
+        // Round 5: ATK - Switch Stance - Move - ATK (pause after switch stance)
+        [
+          "Jab, Cross. Switch stance. Step off to the lead side. Rear Body Kick",
+          "Lead Teep. Switch stance. Step out. Jab, Cross, Rear Low Kick",
+          "Jab. Switch stance. Step sideways. Cross, Lead Hook",
+          "Double Jab. Switch stance. Step in. Rear Knee, Lead Horizontal Elbow",
+          "Jab, Rear Low Kick. Switch stance. Pivot off. Rear Body Kick",
+          "Cross, Lead Hook. Switch stance. Step out. Lead Teep",
+          "Lead Inside Leg Kick. Switch stance. Step off to the rear side. Rear Low Kick",
+          "Jab, Cross, Lead Hook. Switch stance. Step out. Rear Teep",
+          "Rear Body Kick. Switch stance. Step in. Cross, Lead Hook",
+          "Jab, Lead Hook. Switch stance. Step sideways. Rear Head Kick",
+          "Rear Teep. Switch stance. Step out. Double Jab, Rear Low Kick",
+          "Double Jab, Cross. Switch stance. Pivot off. Lead Horizontal Elbow",
+          "Jab. Switch stance. Step off to the lead side. Rear Low Kick, Cross",
+          "Fake Teep, Superman Punch. Switch stance. Step out. Lead Teep",
+          "Lead Hook, Cross. Switch stance. Step in. Rear Upward Elbow, Rear Knee",
+          "Jab, Cross. Switch stance. Step sideways. Rear Body Kick",
+          "Rear Low Kick. Switch stance. Step out. Cross, Lead Hook",
+          "Jab, Lead Body Hook. Switch stance. Step off to the lead side. Rear Body Kick",
+          "Cross, Rear Low Kick. Switch stance. Step in. Lead Inside Leg Kick, Cross",
+          "Double Jab. Switch stance. Step out. Rear Teep, Cross",
+          "Lead Teep, Jab. Switch stance. Pivot off. Rear Head Kick",
+          "Jab, Rear Knee. Switch stance. Step out. Jab, Cross, Rear Low Kick",
+          "Cross. Switch stance. Step sideways. Lead Hook, Rear Body Kick",
+          "Jab, Cross, Rear Low Kick. Switch stance. Step out. Lead Teep",
+          "Lead Horizontal Elbow. Switch stance. Step off to the rear side. Rear Body Kick",
+        ],
+        // Round 6: ATK - DEF - Switch Stance - ATK
+        [
+          "Jab, Cross. Lead shin check. Switch stance. Rear Body Kick",
+          "Lead Teep. Lean back. Switch stance. Cross, Lead Hook",
+          "Jab. Slip rear. Switch stance. Rear Low Kick",
+          "Double Jab. High guard block. Switch stance. Lead Horizontal Elbow, Rear Knee",
+          "Jab, Rear Low Kick. Rear shin check. Switch stance. Cross, Lead Hook",
+          "Cross, Lead Hook. Pull back. Switch stance. Rear Body Kick",
+          "Jab, Cross, Lead Hook. Catch teep. Switch stance. Rear Knee",
+          "Lead Inside Leg Kick. Slip lead. Switch stance. Rear Head Kick",
+          "Rear Body Kick. Long guard frame. Switch stance. Rear Diagonal Elbow",
+          "Jab, Lead Hook. Roll under. Switch stance. Cross, Rear Low Kick",
+          "Double Jab, Cross. Lead shin check. Switch stance. Rear Body Kick",
+          "Rear Teep. Parry rear hand. Switch stance. Lead Hook, Cross",
+          "Jab. Evade low kick, pull leg back. Switch stance. Rear Low Kick",
+          "Jab, Cross. High guard block. Switch stance. Rear Upward Elbow",
+          "Lead Hook, Cross. Rear shin check. Switch stance. Lead Teep, Rear Body Kick",
+          "Jab, Lead Body Hook. Slip rear. Switch stance. Cross, Lead Hook",
+          "Cross, Rear Low Kick. Lean back. Switch stance. Rear Head Kick",
+          "Double Jab. Catch right kick. Switch stance. Lead Horizontal Elbow",
+          "Jab, Cross. Roll under. Switch stance. Rear Body Kick, Cross",
+          "Lead Teep, Jab. High guard block. Switch stance. Rear Low Kick",
+          "Jab, Rear Knee. Pull back. Switch stance. Cross, Lead Hook, Rear Knee",
+          "Cross. Lead shin check. Switch stance. Lead Inside Leg Kick, Cross",
+          "Jab, Cross, Lead Hook. Slip lead. Switch stance. Rear Body Kick",
+          "Rear Low Kick. Long guard frame. Switch stance. Double Jab, Rear Low Kick",
+          "Fake Teep, Superman Punch. High guard block. Switch stance. Rear Low Kick",
+        ],
+      ],
+      japanese_kickboxing: [
+        // Round 1: ATK - Switch Stance (Yuki Yoza inspired)
+        [
+          "Jab. Switch stance",
+          "Double Jab. Switch stance",
+          "Jab, Cross. Switch stance",
+          "Lead Inside Calf Kick. Switch stance",
+          "Rear Calf Kick. Switch stance",
+          "Jab, Rear Calf Kick. Switch stance",
+          "Lead Teep. Switch stance",
+          "Jab, Cross, Lead Liver Hook. Switch stance",
+          "Cross, Lead Hook. Switch stance",
+          "Rear Body Kick. Switch stance",
+          "Jab, Lead Body Hook. Switch stance",
+          "Lead Hook, Cross. Switch stance",
+          "Double Jab, Rear Calf Kick. Switch stance",
+          "Jab, Cross, Rear Low Kick. Switch stance",
+          "Lead Calf Kick, Cross. Switch stance",
+          "Triple Jab. Switch stance",
+          "Fake Calf Kick, Superman Punch. Switch stance",
+          "Rear Low Kick, Lead Hook. Switch stance",
+          "Jab, Rear Uppercut. Switch stance",
+          "Cross, Rear Body Kick. Switch stance",
+          "Jab, Cross, Lead Hook. Switch stance",
+          "Lead Liver Hook. Switch stance",
+          "Double Jab, Lead Teep. Switch stance",
+          "Cross, Lead Body Hook. Switch stance",
+          "Jab, Cross, Rear Calf Kick. Switch stance",
+        ],
+        // Round 2: Switch Stance - ATK
+        [
+          "Switch stance. Rear Calf Kick",
+          "Switch stance. Lead Inside Calf Kick, Cross",
+          "Switch stance. Jab, Cross, Lead Liver Hook",
+          "Switch stance. Rear Body Kick",
+          "Switch stance. Cross, Lead Hook, Rear Calf Kick",
+          "Switch stance. Double Jab, Rear Low Kick",
+          "Switch stance. Lead Teep, Rear Body Kick",
+          "Switch stance. Overhand Rear, Lead Hook",
+          "Switch stance. Rear Head Kick",
+          "Switch stance. Jab, Rear Calf Kick",
+          "Switch stance. Lead Liver Hook, Rear Low Kick",
+          "Switch stance. Cross, Lead Body Hook, Lead Head Hook",
+          "Switch stance. Jumping Switch Knee",
+          "Switch stance. Jab, Cross, Rear Body Kick",
+          "Switch stance. Lead Hook, Cross, Rear Calf Kick",
+          "Switch stance. Rear Uppercut, Lead Hook",
+          "Switch stance. Double Jab, Overhand Rear",
+          "Switch stance. Cross, Rear Low Kick",
+          "Switch stance. Lead Inside Low Kick, Cross",
+          "Switch stance. Jab, Cross, Lead Hook, Rear Head Kick",
+          "Switch stance. Rear Calf Kick, Lead Hook, Cross",
+          "Switch stance. Spinning Back Kick",
+          "Switch stance. Jab, Lead Body Hook, Rear Knee",
+          "Switch stance. Cross, Lead Liver Hook, Rear Low Kick",
+          "Switch stance. Triple Jab, Rear Calf Kick",
+        ],
+        // Round 3: ATK - Switch Stance - ATK (pause after switch stance)
+        [
+          "Jab, Cross. Switch stance. Rear Calf Kick",
+          "Lead Inside Calf Kick. Switch stance. Cross, Lead Liver Hook",
+          "Jab. Switch stance. Rear Body Kick",
+          "Double Jab. Switch stance. Lead Liver Hook, Rear Low Kick",
+          "Jab, Rear Calf Kick. Switch stance. Cross, Lead Hook",
+          "Lead Teep. Switch stance. Overhand Rear, Lead Hook",
+          "Cross, Lead Hook. Switch stance. Rear Calf Kick",
+          "Jab, Cross, Lead Liver Hook. Switch stance. Rear Body Kick",
+          "Rear Calf Kick. Switch stance. Jab, Cross, Rear Low Kick",
+          "Jab, Lead Hook. Switch stance. Rear Head Kick",
+          "Fake Calf Kick, Superman Punch. Switch stance. Rear Calf Kick",
+          "Jab, Cross. Switch stance. Lead Inside Calf Kick, Cross",
+          "Rear Body Kick. Switch stance. Lead Hook, Cross",
+          "Double Jab, Cross. Switch stance. Rear Calf Kick",
+          "Jab, Lead Body Hook. Switch stance. Rear Uppercut, Lead Hook",
+          "Lead Calf Kick. Switch stance. Cross, Lead Hook, Rear Low Kick",
+          "Cross, Rear Low Kick. Switch stance. Lead Liver Hook",
+          "Jab. Switch stance. Jumping Switch Knee",
+          "Lead Hook, Cross. Switch stance. Rear Body Kick",
+          "Jab, Cross. Switch stance. Cross, Lead Hook, Rear Calf Kick",
+          "Rear Low Kick. Switch stance. Double Jab, Rear Body Kick",
+          "Jab, Rear Uppercut. Switch stance. Lead Liver Hook, Rear Low Kick",
+          "Double Jab. Switch stance. Rear Head Kick",
+          "Cross. Switch stance. Lead Teep, Rear Calf Kick",
+          "Jab, Cross, Rear Calf Kick. Switch stance. Cross, Lead Hook",
+        ],
+        // Round 4: Switch Stance - ATK - Move - ATK (pause after first ATK)
+        [
+          "Switch stance. Rear Calf Kick. Step out. Jab, Cross",
+          "Switch stance. Lead Liver Hook. Step off to the lead side. Rear Low Kick",
+          "Switch stance. Jab, Cross. Step sideways. Rear Body Kick",
+          "Switch stance. Lead Inside Calf Kick. Step in. Cross, Lead Hook",
+          "Switch stance. Cross, Lead Hook. Pivot off. Rear Calf Kick",
+          "Switch stance. Double Jab. Step out. Rear Body Kick",
+          "Switch stance. Overhand Rear. Step off to the rear side. Lead Hook, Cross",
+          "Switch stance. Rear Body Kick. Step out. Lead Teep",
+          "Switch stance. Jab, Rear Calf Kick. Step sideways. Cross, Lead Liver Hook",
+          "Switch stance. Lead Teep. Step in. Jumping Switch Knee",
+          "Switch stance. Cross. Step off to the lead side. Rear Head Kick",
+          "Switch stance. Double Jab, Cross. Step out. Rear Calf Kick",
+          "Switch stance. Lead Hook, Cross. Pivot off. Rear Low Kick",
+          "Switch stance. Jab, Lead Body Hook. Step sideways. Rear Body Kick",
+          "Switch stance. Rear Uppercut. Step out. Jab, Cross, Rear Calf Kick",
+          "Switch stance. Lead Inside Low Kick. Step in. Overhand Rear, Lead Hook",
+          "Switch stance. Rear Low Kick. Step off to the lead side. Lead Liver Hook",
+          "Switch stance. Jab, Cross, Lead Hook. Step out. Lead Teep",
+          "Switch stance. Cross, Rear Calf Kick. Step sideways. Lead Hook, Cross",
+          "Switch stance. Lead Liver Hook, Cross. Pivot off. Rear Body Kick",
+          "Switch stance. Jab. Step in. Rear Knee, Lead Hook",
+          "Switch stance. Triple Jab. Step out. Rear Calf Kick",
+          "Switch stance. Cross, Lead Body Hook. Step off to the rear side. Rear Low Kick",
+          "Switch stance. Rear Head Kick. Step out. Double Jab",
+          "Switch stance. Jab, Cross, Rear Body Kick. Step out. Lead Teep",
+        ],
+        // Round 5: ATK - Switch Stance - Move - ATK (pause after switch stance)
+        [
+          "Jab, Cross. Switch stance. Step off to the lead side. Rear Calf Kick",
+          "Lead Inside Calf Kick. Switch stance. Step out. Jab, Cross, Rear Body Kick",
+          "Jab. Switch stance. Step sideways. Cross, Lead Liver Hook",
+          "Double Jab. Switch stance. Step in. Rear Body Kick, Cross",
+          "Jab, Rear Calf Kick. Switch stance. Pivot off. Lead Hook, Cross",
+          "Cross, Lead Hook. Switch stance. Step out. Lead Teep",
+          "Lead Teep. Switch stance. Step off to the rear side. Rear Calf Kick",
+          "Jab, Cross, Lead Liver Hook. Switch stance. Step out. Rear Low Kick",
+          "Rear Body Kick. Switch stance. Step in. Cross, Lead Hook",
+          "Jab, Lead Hook. Switch stance. Step sideways. Rear Head Kick",
+          "Rear Calf Kick. Switch stance. Step out. Double Jab, Rear Low Kick",
+          "Double Jab, Cross. Switch stance. Pivot off. Lead Liver Hook, Rear Low Kick",
+          "Jab. Switch stance. Step off to the lead side. Rear Calf Kick, Cross",
+          "Fake Calf Kick, Superman Punch. Switch stance. Step out. Lead Teep",
+          "Lead Hook, Cross. Switch stance. Step in. Jumping Switch Knee",
+          "Jab, Cross. Switch stance. Step sideways. Rear Body Kick",
+          "Rear Low Kick. Switch stance. Step out. Cross, Lead Hook, Rear Calf Kick",
+          "Jab, Lead Body Hook. Switch stance. Step off to the lead side. Rear Body Kick",
+          "Cross, Rear Calf Kick. Switch stance. Step in. Lead Inside Calf Kick, Cross",
+          "Double Jab. Switch stance. Step out. Lead Teep, Cross",
+          "Lead Calf Kick. Switch stance. Pivot off. Rear Head Kick",
+          "Jab, Rear Uppercut. Switch stance. Step out. Jab, Cross, Rear Calf Kick",
+          "Cross. Switch stance. Step sideways. Lead Hook, Rear Body Kick",
+          "Jab, Cross, Rear Low Kick. Switch stance. Step out. Lead Teep",
+          "Lead Liver Hook. Switch stance. Step off to the rear side. Rear Body Kick",
+        ],
+        // Round 6: ATK - DEF - Switch Stance - ATK
+        [
+          "Jab, Cross. High guard shell. Switch stance. Rear Calf Kick",
+          "Lead Inside Calf Kick. Lead shin check. Switch stance. Cross, Lead Liver Hook",
+          "Jab. Slip rear. Switch stance. Rear Body Kick",
+          "Double Jab. High guard block. Switch stance. Lead Liver Hook, Rear Low Kick",
+          "Jab, Rear Calf Kick. Rear shin check. Switch stance. Cross, Lead Hook",
+          "Cross, Lead Hook. Pull back. Switch stance. Rear Calf Kick",
+          "Jab, Cross, Lead Liver Hook. Lean back. Switch stance. Rear Head Kick",
+          "Lead Teep. Slip lead. Switch stance. Overhand Rear, Lead Hook",
+          "Rear Body Kick. High guard shell. Switch stance. Rear Calf Kick",
+          "Jab, Lead Hook. Roll under. Switch stance. Cross, Lead Hook, Rear Low Kick",
+          "Double Jab, Cross. Lead shin check. Switch stance. Rear Body Kick",
+          "Rear Calf Kick. Parry rear hand. Switch stance. Lead Liver Hook, Cross",
+          "Jab. Evade low kick, pull leg back. Switch stance. Rear Calf Kick",
+          "Jab, Cross. High guard block. Switch stance. Jumping Switch Knee",
+          "Lead Hook, Cross. Rear shin check. Switch stance. Lead Teep, Rear Body Kick",
+          "Jab, Lead Body Hook. Slip rear. Switch stance. Cross, Lead Hook",
+          "Cross, Rear Low Kick. Lean back. Switch stance. Rear Head Kick",
+          "Double Jab. High guard shell. Switch stance. Lead Inside Calf Kick, Cross",
+          "Jab, Cross. Roll under. Switch stance. Rear Body Kick, Cross",
+          "Lead Calf Kick. High guard block. Switch stance. Rear Calf Kick",
+          "Jab, Rear Uppercut. Pull back. Switch stance. Cross, Lead Liver Hook",
+          "Cross. Lead shin check. Switch stance. Lead Hook, Rear Body Kick",
+          "Jab, Cross, Lead Hook. Slip lead. Switch stance. Rear Calf Kick",
+          "Rear Low Kick. High guard shell. Switch stance. Double Jab, Rear Low Kick",
+          "Triple Jab. High guard block. Switch stance. Rear Body Kick",
+        ],
+      ],
+    };
+
+    // ==========================================
     // APP STATE
     // ==========================================
     const state = {
@@ -1877,6 +2229,8 @@
     const endBtn = document.getElementById("endBtn");
     const doneBtn = document.getElementById("doneBtn");
     const kickDefStructureBtn = document.getElementById("kickDefStructureBtn");
+    const stanceSwitchStructureBtn = document.getElementById("stanceSwitchStructureBtn");
+    const stanceSwitchSubtitle = document.getElementById("stanceSwitchSubtitle");
     const customBuilder = document.getElementById("customBuilder");
     const customRoundSelects = document.getElementById("customRoundSelects");
     const roundPills = document.getElementById("roundPills");
@@ -1916,9 +2270,22 @@
       { id: "defend_kick_atk_move_atk", label: "Defend Kick - ATK - Move - ATK" },
     ];
 
+    const STANCE_SWITCH_ROUND_TYPE_OPTIONS = [
+      { id: "stance_atk_switch", label: "ATK - Switch Stance" },
+      { id: "stance_switch_atk", label: "Switch Stance - ATK" },
+      { id: "stance_atk_switch_atk", label: "ATK - Switch Stance - ATK" },
+      { id: "stance_switch_atk_move_atk", label: "Switch Stance - ATK - Move - ATK" },
+      { id: "stance_atk_switch_move_atk", label: "ATK - Switch Stance - Move - ATK" },
+      { id: "stance_atk_def_switch_atk", label: "ATK - DEF - Switch Stance - ATK" },
+    ];
+
     function getAvailableRoundTypeOptions() {
       if (state.style === "boxing") return BASE_ROUND_TYPE_OPTIONS;
-      return BASE_ROUND_TYPE_OPTIONS.concat(KICK_DEF_ROUND_TYPE_OPTIONS);
+      const opts = BASE_ROUND_TYPE_OPTIONS.concat(KICK_DEF_ROUND_TYPE_OPTIONS);
+      if (state.style === "muay_thai" || state.style === "japanese_kickboxing") {
+        return opts.concat(STANCE_SWITCH_ROUND_TYPE_OPTIONS);
+      }
+      return opts;
     }
 
     function renderCustomRoundSelectors() {
@@ -2004,6 +2371,22 @@
           }
         } else {
           kickDefStructureBtn.classList.remove("hidden");
+        }
+        if (state.style === "muay_thai" || state.style === "japanese_kickboxing") {
+          stanceSwitchStructureBtn.classList.remove("hidden");
+          stanceSwitchSubtitle.textContent =
+            state.style === "muay_thai"
+              ? "Jonathan Haggerty style • Switch combos, angles & defense"
+              : "Yuki Yoza style • Switch combos, calf kicks & defense";
+        } else {
+          stanceSwitchStructureBtn.classList.add("hidden");
+          if (state.structure === "6") {
+            state.structure = "1";
+            setActiveClasses(
+              document.querySelectorAll(".structure-btn"),
+              document.querySelector('.structure-btn[data-structure="1"]')
+            );
+          }
         }
         renderCustomRoundSelectors();
       });
@@ -2221,6 +2604,15 @@
       if (chunkMode === "def_atk_move_atk" && parts.length >= 3) {
         return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
       }
+      if (chunkMode === "atk_switch_atk" && parts.length === 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts[2]];
+      }
+      if (chunkMode === "switch_atk_move_atk" && parts.length === 4) {
+        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
+      }
+      if (chunkMode === "atk_switch_move_atk" && parts.length === 4) {
+        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
+      }
 
       return [combo];
     }
@@ -2271,7 +2663,7 @@
           const utt = new SpeechSynthesisUtterance(chunks[idx]);
           utt.lang = "en-US";
           utt.volume = 1.0;
-          utt.rate = 1.28; // +25% faster speech rate for combo callouts
+          utt.rate = 1.15; // Midpoint between original (1.02) and +25% (1.28)
           const voice = getPreferredEnglishVoice();
           if (voice) utt.voice = voice;
 
@@ -2411,6 +2803,18 @@
             },
           };
         }
+        case "stance_atk_switch":
+          return { name: `Round ${roundNumber}: ATK - Switch Stance`, combos: STANCE_SWITCH_WORKOUTS[discipline][0] };
+        case "stance_switch_atk":
+          return { name: `Round ${roundNumber}: Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][1] };
+        case "stance_atk_switch_atk":
+          return { name: `Round ${roundNumber}: ATK - Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][2], chunkMode: "atk_switch_atk" };
+        case "stance_switch_atk_move_atk":
+          return { name: `Round ${roundNumber}: Switch Stance - ATK - Move - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][3], chunkMode: "switch_atk_move_atk" };
+        case "stance_atk_switch_move_atk":
+          return { name: `Round ${roundNumber}: ATK - Switch Stance - Move - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][4], chunkMode: "atk_switch_move_atk" };
+        case "stance_atk_def_switch_atk":
+          return { name: `Round ${roundNumber}: ATK - DEF - Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][5] };
         default:
           return { name: `Round ${roundNumber}: Step In - ATK`, combos: baseRounds[0].combos };
       }
@@ -2494,6 +2898,17 @@
             },
           },
         ];
+      }
+
+      if (structure === "6" && (discipline === "muay_thai" || discipline === "japanese_kickboxing")) {
+        return [
+          "stance_atk_switch",
+          "stance_switch_atk",
+          "stance_atk_switch_atk",
+          "stance_switch_atk_move_atk",
+          "stance_atk_switch_move_atk",
+          "stance_atk_def_switch_atk",
+        ].map((t, i) => createRoundByType(discipline, t, i + 1));
       }
 
       return state.customRoundTypes.map((t, i) => createRoundByType(discipline, t, i + 1));
