@@ -5,508 +5,1644 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Heavy Bag Workout Timer & Combo Caller</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
+      overscroll-behavior-y: none;
     }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .structure-btn.active,
+    .style-btn.active,
+    .duration-btn.active,
+    .pace-btn.active {
+      background-color: #ef4444;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+    .structure-btn.active div,
+    .style-btn.active div,
+    .duration-btn.active div,
+    .pace-btn.active div {
+      color: #fee2e2;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.98); opacity: 0.85; }
+      50% { transform: scale(1.01); opacity: 1; }
+      100% { transform: scale(0.98); opacity: 0.85; }
+    }
+    .round-active-glow {
+      animation: pulse-ring 2.2s ease-in-out infinite;
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-between selection:bg-rose-500/30">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
   <!-- Main App Container -->
-  <div class="w-full max-w-md mx-auto flex-1 flex flex-col p-4 sm:p-5">
+  <div class="w-full max-w-2xl mx-auto px-4 py-5 flex-1 flex flex-col">
 
     <!-- Header -->
-    <header class="flex items-center justify-between pb-4 border-b border-slate-800/80">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/20">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z" />
-          </svg>
+    <header class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-500/20 border border-red-500/40 flex items-center justify-center text-red-400 font-black text-lg">
+          HB
         </div>
         <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">BAGWORK TIMER</h1>
-          <p class="text-[11px] font-medium text-slate-400 mt-0.5">Voice Combo Caller</p>
+          <h1 class="text-lg font-extrabold tracking-tight leading-tight">Heavy Bag Caller</h1>
+          <p class="text-xs text-slate-400">Voice-guided striking timer</p>
         </div>
       </div>
-
-      <button id="toggleSoundBtn" type="button"
-        class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-emerald-400 hover:bg-slate-800 active:scale-95 transition flex items-center gap-1.5">
-        <span id="soundDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-        <span id="soundLabel">Voice On</span>
+      <button type="button" id="toggleSoundBtn"
+        class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-200 hover:border-slate-700 active:scale-95 transition">
+        Voice: ON
       </button>
     </header>
 
-    <!-- SETUP VIEW -->
-    <main id="setupView" class="flex-1 flex flex-col gap-5 py-5">
+    <!-- SETUP SCREEN -->
+    <main id="setupScreen" class="flex-1 flex flex-col gap-5 pb-6">
 
-      <!-- Combat Style -->
+      <!-- 1. Combat Style -->
       <section>
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">1. Combat Style</label>
-        <div class="grid grid-cols-2 gap-2.5" id="styleGroup">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">1. Combat Style</h2>
+        <div class="grid grid-cols-2 gap-2.5">
           <button type="button" data-style="boxing"
-            class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-rose-500/15 border-rose-500 text-white shadow-sm">
+            class="style-btn active p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Boxing</div>
-            <div class="text-[11px] text-rose-200/80 mt-0.5">Headwork & hands</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Hands, head movement & angles</div>
           </button>
           <button type="button" data-style="muay_thai"
             class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Muay Thai</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Elbows, knees, teeps</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Elbows, knees, teeps & kicks</div>
           </button>
           <button type="button" data-style="japanese_kickboxing"
             class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Japanese KB</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Calf kicks & liver shots</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Calf kicks, liver shots & flow</div>
           </button>
           <button type="button" data-style="dutch_kickboxing"
             class="style-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Dutch KB</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Fast hands & low kicks</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Volume hands & heavy low kicks</div>
           </button>
         </div>
       </section>
 
-      <!-- Round Structure -->
+      <!-- 2. 6-Round Structure -->
       <section>
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">2. 6-Round Structure</label>
-        <div class="flex flex-col gap-2.5" id="structureGroup">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">2. 6-Round Structure</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <button type="button" data-structure="1"
-            class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-rose-500/15 border-rose-500 text-white">
+            class="structure-btn active p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Movement Focus</div>
-            <div class="text-[11px] text-rose-200/80 mt-0.5">In • Out • Sideways • ATK-MOVE-ATK • MOVE-ATK-MOVE-ATK • Full</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Step in/out/off, ATK-MOVE-ATK & full seq</div>
           </button>
           <button type="button" data-structure="2"
             class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
-            <div class="font-bold text-sm">Movement + Defense/Attack</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">In • Out • Sideways • DEF-ATK • ATK-DEF • Alternating</div>
+            <div class="font-bold text-sm">Defense + Attack</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Movement, DEF-ATK, ATK-DEF & alternating R6</div>
           </button>
           <button type="button" data-structure="3"
             class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Movement + Feints/Fakes</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">In • Out • Sideways • Feint-ATK • ATK-Feint-ATK • Feint-ATK-MOVE-ATK</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">R1-3 movement + R4-6 feint sequences</div>
           </button>
-          <button type="button" data-structure="4"
+          <button type="button" id="customStructureBtn" data-structure="4"
             class="structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Custom Workout</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Choose your own structure for each of the 6 rounds</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Choose your own structure for all 6 rounds</div>
           </button>
-          <button type="button" id="kickDefStructureBtn" data-structure="5"
+          <button type="button" id="kickDefenseStructureBtn" data-structure="5"
             class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Kick Defense Focus</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">Check • Evade • Catch/Block • ATK-Def-ATK • Move-Def-ATK • Def-ATK-Move-ATK</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Checks, evades, catch/Dutch blocks & counters</div>
           </button>
           <button type="button" id="stanceSwitchStructureBtn" data-structure="6"
             class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Stance Switching</div>
-            <div class="text-[11px] text-slate-400 mt-0.5" id="stanceSwitchSubtitle">Haggerty / Yoza style • Switch combos, angles & defense</div>
+            <div id="stanceSwitchSubtitle" class="text-[11px] text-slate-400 mt-0.5">Intentional step forward/back switches</div>
           </button>
           <button type="button" id="yukiYozaStructureBtn" data-structure="7"
             class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
             <div class="font-bold text-sm">Yuki Yoza</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">6 rounds • Random Yuki Yoza technique & combinations</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">6 rounds • 25 Yuki Yoza signature techniques</div>
+          </button>
+          <button type="button" id="mikazukiGeriStructureBtn" data-structure="8"
+            class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Mikazuki Geri</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">6 rounds • 15 crescent kick combinations</div>
+          </button>
+          <button type="button" id="dutchPressureStructureBtn" data-structure="9"
+            class="hidden structure-btn p-3.5 rounded-2xl border text-left transition active:scale-[0.98] bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+            <div class="font-bold text-sm">Pressure Fighting</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">6 rounds • 25 Dutch pressure combinations</div>
           </button>
         </div>
 
-        <!-- Custom 6-Round Builder (Shown when Custom Workout is selected) -->
+        <!-- Custom 6-Round Builder -->
         <div id="customBuilder" class="hidden mt-3 p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-2.5">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Customize Each Round</div>
-          <div id="customRoundSelects" class="grid grid-cols-1 gap-2"></div>
+          <div class="text-xs font-bold text-slate-300">Customize Each Round</div>
+          <div id="customRoundsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
       </section>
 
-      <!-- Round Length & Pace -->
+      <!-- 3. Round Length & Pace -->
       <section class="grid grid-cols-2 gap-3">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">3. Round Length</label>
-          <div class="grid grid-cols-2 gap-2" id="lengthGroup">
-            <button type="button" data-seconds="180"
-              class="length-btn py-3 rounded-xl border text-sm font-bold transition active:scale-95 bg-rose-500/15 border-rose-500 text-white">
-              3m
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">3. Round Length</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-duration="180"
+              class="duration-btn active p-3 rounded-2xl border font-bold text-sm transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300">
+              3 Min
             </button>
-            <button type="button" data-seconds="300"
-              class="length-btn py-3 rounded-xl border text-sm font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
-              5m
+            <button type="button" data-duration="300"
+              class="duration-btn p-3 rounded-2xl border font-bold text-sm transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300">
+              5 Min
             </button>
           </div>
         </div>
-
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">4. Pace</label>
-          <div class="grid grid-cols-3 gap-1.5" id="paceGroup">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">4. Pace</h2>
+          <div class="grid grid-cols-3 gap-1.5">
             <button type="button" data-pace="0.5"
-              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+              class="pace-btn p-3 rounded-2xl border font-bold text-xs transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300">
               0.5x
             </button>
             <button type="button" data-pace="0.75"
-              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-rose-500/15 border-rose-500 text-white">
+              class="pace-btn active p-3 rounded-2xl border font-bold text-xs transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300">
               0.75x
             </button>
             <button type="button" data-pace="1.0"
-              class="pace-btn py-3 rounded-xl border text-xs font-bold transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700">
+              class="pace-btn p-3 rounded-2xl border font-bold text-xs transition active:scale-95 bg-slate-900 border-slate-800 text-slate-300">
               1.0x
             </button>
           </div>
         </div>
       </section>
 
-      <!-- iPhone Audio Tip -->
-      <div class="p-3 rounded-2xl bg-slate-900/70 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed">
-        <span class="font-semibold text-slate-300">iPhone Audio Tip:</span> Flip the side Silent/Ring switch off and turn media volume up. If you switch between speaker and AirPods mid-session, tap <span class="text-slate-200 font-semibold">Pause → Resume</span> or reload the tab.
-      </div>
+      <!-- Mobile Audio Tip -->
+      <p class="text-[11px] text-slate-400 bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5 leading-relaxed">
+        <span class="font-semibold text-slate-200">iPhone tip:</span> Flip the side Silent/Ring switch <span class="font-semibold">OFF</span> and turn up media volume so the bell and voice callouts play clearly.
+      </p>
 
       <!-- Start Button -->
       <div class="mt-auto pt-2">
-        <button id="startBtn" type="button"
-          class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-base tracking-wide shadow-lg shadow-rose-500/25 active:scale-[0.98] transition">
-          START WORKOUT
+        <button type="button" id="startBtn"
+          class="w-full py-4 rounded-2xl bg-red-500 hover:bg-red-400 active:scale-[0.99] text-white font-extrabold text-base tracking-wide shadow-lg shadow-red-500/25 transition">
+          Start Workout
         </button>
       </div>
     </main>
 
-    <!-- WORKOUT VIEW -->
-    <main id="workoutView" class="hidden flex-1 flex flex-col justify-between py-5 gap-4">
+    <!-- WORKOUT SCREEN -->
+    <main id="workoutScreen" class="hidden flex-1 flex flex-col justify-between gap-5 pb-6">
 
-      <!-- Round Progress Pills -->
-      <div class="flex flex-col items-center gap-2">
-        <div class="flex items-center gap-1.5" id="roundPills"></div>
-        <div id="roundName" class="text-sm font-bold text-slate-200 text-center tracking-tight">Round 1: Step In - ATK</div>
-        <div id="phaseBadge" class="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+      <!-- Status Card -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col items-center text-center shadow-xl">
+        <div id="phaseBadge"
+          class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">
           Get Ready
         </div>
-      </div>
+        <h2 id="roundTitle" class="text-base sm:text-lg font-extrabold text-white mb-1">
+          Round 1 of 6
+        </h2>
+        <p id="roundSub" class="text-xs text-slate-400 mb-4">Preparing workout...</p>
 
-      <!-- Big Timer Display -->
-      <div class="flex flex-col items-center justify-center my-2">
-        <div id="timerDisplay" class="text-7xl sm:text-8xl font-black tracking-tight tabular-nums text-white leading-none">
-          00:05
+        <!-- Big Timer -->
+        <div id="timerDisplay"
+          class="text-7xl sm:text-8xl font-black tracking-tighter tabular-nums text-white my-2 select-none">
+          0:05
         </div>
-        <div id="timerSublabel" class="text-xs font-semibold uppercase tracking-widest text-slate-400 mt-2">
-          Starting Soon
-        </div>
-      </div>
 
-      <!-- Active Combo Card -->
-      <div class="w-full min-h-[140px] p-5 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col items-center justify-center text-center shadow-inner">
-        <div class="flex items-center gap-2 mb-2">
-          <span id="comboCounter" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Combo #0</span>
-          <span id="poolTag" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-sky-500/15 text-sky-400 border border-sky-500/30">R1-3</span>
-        </div>
-        <div id="comboText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
-          Ready when you are
+        <!-- Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mt-4">
+          <div id="progressBar" class="h-full bg-red-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
         </div>
       </div>
 
-      <!-- Controls -->
-      <div class="grid grid-cols-3 gap-2.5 pt-2">
-        <button id="pauseBtn" type="button"
-          class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm active:scale-95 transition">
-          <span id="pauseBtnText">Pause</span>
+      <!-- Current Callout Card -->
+      <div id="calloutCard"
+        class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 min-h-[150px] flex flex-col items-center justify-center text-center shadow-lg">
+        <div class="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Current Callout</div>
+        <div id="comboDisplay" class="text-xl sm:text-2xl font-extrabold text-slate-100 leading-snug">
+          Ready on the bell...
+        </div>
+      </div>
+
+      <!-- Workout Controls -->
+      <div class="grid grid-cols-3 gap-3 mt-auto">
+        <button type="button" id="pauseBtn"
+          class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold text-sm transition">
+          Pause
         </button>
-        <button id="skipBtn" type="button"
-          class="py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-sm active:scale-95 transition">
+        <button type="button" id="skipBtn"
+          class="py-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 font-bold text-sm transition">
           Skip
         </button>
-        <button id="endBtn" type="button"
-          class="py-3.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 font-bold text-sm active:scale-95 transition">
+        <button type="button" id="endBtn"
+          class="py-4 rounded-2xl bg-red-500/20 hover:bg-red-500/30 border border-red-500/40 active:scale-95 text-red-300 font-bold text-sm transition">
           End
         </button>
       </div>
     </main>
-
-    <!-- COMPLETE VIEW -->
-    <main id="completeView" class="hidden flex-1 flex flex-col items-center justify-center text-center gap-5 py-8">
-      <div class="w-16 h-16 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-      </div>
-      <div>
-        <h2 class="text-2xl font-black text-white">Workout Complete!</h2>
-        <p id="completeSummary" class="text-sm text-slate-400 mt-1">Great work on the heavy bag.</p>
-      </div>
-      <button id="doneBtn" type="button"
-        class="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-base tracking-wide active:scale-[0.98] transition">
-        BACK TO SETUP
-      </button>
-    </main>
-
   </div>
 
   <script>
     // ==========================================
-    // TIMING CONFIGURATION
+    // CONFIGURATION CONSTANTS
     // ==========================================
     const PREP_SECONDS = 5;
     const BREAK_SECONDS = 60;
     const CHUNK_PAUSE_MS = 825;
 
     // ==========================================
-    // WORKOUT DATA — YUKI YOZA (OPTION 7, JAPANESE KB)
+    // COMBO LIBRARIES (MOVEMENT FOCUS R1–R6)
+    // ==========================================
+    const WORKOUTS = {
+      boxing: [
+        { name: "Round 1: Step In - ATK", chunkMode: null, combos: [
+          "Step in, Jab, Cross", "Step in, Double Jab, Cross", "Step in, Jab, Lead Hook", "Step in, Jab, Cross, Lead Hook", "Step in, Jab body, Cross head",
+          "Step in, Cross, Lead Hook, Cross", "Step in, Jab, Rear Uppercut, Lead Hook", "Step in, Double Jab, Lead Hook", "Step in, Jab, Cross, Lead Body Hook", "Step in, Lead Hook, Cross",
+          "Step in, Jab, Rear Body Hook, Lead Hook", "Step in, Triple Jab, Cross", "Step in, Jab, Cross, Rear Uppercut", "Step in, Lead Uppercut, Cross, Lead Hook", "Step in, Jab, Overhand Rear",
+          "Step in, Jab head, Jab body, Cross", "Step in, Double Jab, Rear Body Hook", "Step in, Jab, Cross, Lead Hook, Cross", "Step in, Lead Body Hook, Lead Head Hook", "Step in, Jab, Lead Uppercut, Cross",
+          "Step in, Cross, Lead Body Hook, Lead Head Hook", "Step in, Double Jab, Cross, Lead Hook", "Step in, Jab, Lead Hook, Cross, Lead Hook", "Step in, Jab, Rear Body Hook, Cross", "Step in, Triple Jab, Lead Hook"
+        ]},
+        { name: "Round 2: Step Out - ATK", chunkMode: null, combos: [
+          "Step out, Jab", "Step out, Double Jab", "Step out, Jab, Cross", "Step out, Check Lead Hook, Cross", "Step out, Jab, Cross, Lead Hook",
+          "Step out, Double Jab, Cross", "Step out, Lead Hook, Cross", "Step out, Jab body, Cross", "Step out, Check Lead Hook", "Step out, Jab, Cross, Rear Uppercut",
+          "Step out, Triple Jab", "Step out, Rear Uppercut, Lead Hook", "Step out, Jab, Lead Hook", "Step out, Cross, Lead Hook", "Step out, Jab head, Jab body",
+          "Step out, Check Lead Hook, Cross, Lead Hook", "Step out, Double Jab, Lead Hook", "Step out, Jab, Cross, Lead Body Hook", "Step out, Lead Uppercut, Cross", "Step out, Jab, Rear Uppercut",
+          "Step out, Jab, Cross, Cross", "Step out, Check Lead Hook, Rear Body Hook", "Step out, Double Jab, Cross, Lead Hook", "Step out, Jab, Lead Hook, Cross", "Step out, Triple Jab, Cross"
+        ]},
+        { name: "Round 3: Move / Step Off - ATK", chunkMode: null, combos: [
+          "Step off lead side, Lead Hook, Cross", "Step off rear side, Cross, Lead Hook", "Pivot off, Lead Uppercut, Cross", "Step sideways, Jab, Cross", "Step off lead side, Jab, Cross, Lead Hook",
+          "Step off rear side, Rear Body Hook, Lead Hook", "Pivot off, Lead Hook, Cross, Lead Hook", "Step sideways, Double Jab, Cross", "Step off lead side, Lead Body Hook, Lead Head Hook", "Step off rear side, Overhand Rear, Lead Hook",
+          "Pivot off, Jab, Cross, Rear Uppercut", "Step sideways, Jab, Lead Hook, Cross", "Step off lead side, Double Jab, Lead Hook", "Step off rear side, Cross, Lead Body Hook", "Pivot off, Rear Uppercut, Lead Hook, Cross",
+          "Step sideways, Triple Jab, Cross", "Step off lead side, Cross, Lead Hook", "Step off rear side, Jab, Cross, Lead Hook", "Pivot off, Lead Body Hook, Cross", "Step sideways, Jab body, Cross head",
+          "Step off lead side, Lead Uppercut, Cross, Lead Hook", "Step off rear side, Double Jab, Cross", "Pivot off, Cross, Lead Hook, Cross", "Step sideways, Lead Hook, Cross", "Step off lead side, Jab, Rear Uppercut, Lead Hook"
+        ]},
+        { name: "Round 4: ATK - MOVE - ATK", chunkMode: "atk_move_atk", combos: [
+          "Jab, Cross. Step out. Jab, Cross", "Jab. Step off lead side. Lead Hook, Cross", "Double Jab. Step sideways. Cross, Lead Hook", "Jab, Cross. Pivot off. Lead Hook, Cross", "Lead Hook. Step out. Double Jab, Cross",
+          "Jab, Cross, Lead Hook. Step off rear side. Cross, Lead Hook", "Jab body. Step out. Jab, Cross", "Cross. Step off lead side. Lead Uppercut, Cross", "Double Jab, Cross. Step out. Check Lead Hook, Cross", "Jab, Lead Hook. Pivot off. Cross, Lead Hook",
+          "Jab. Step in. Cross, Lead Body Hook", "Jab, Cross. Step off lead side. Double Jab, Cross", "Lead Body Hook. Step out. Lead Head Hook, Cross", "Triple Jab. Step sideways. Cross, Lead Hook", "Jab, Rear Uppercut. Step out. Jab, Cross",
+          "Cross, Lead Hook. Pivot off. Lead Hook, Cross", "Jab, Cross. Step off rear side. Rear Body Hook, Lead Hook", "Double Jab. Step out. Overhand Rear", "Lead Uppercut. Step off lead side. Cross, Lead Hook", "Jab, Cross. Step out. Triple Jab",
+          "Jab. Step sideways. Double Jab, Cross, Lead Hook", "Jab, Cross, Lead Hook. Step out. Jab", "Rear Body Hook. Pivot off. Lead Hook, Cross", "Double Jab. Step in. Lead Body Hook, Cross", "Jab, Cross. Step out. Check Lead Hook, Cross"
+        ]},
+        { name: "Round 5: MOVE - ATK - MOVE - ATK", chunkMode: "move_atk_move_atk", combos: [
+          "Step in, Jab. Step out, Jab, Cross", "Step off lead side, Lead Hook. Step out, Double Jab", "Step sideways, Jab, Cross. Pivot off, Lead Hook, Cross", "Step in, Double Jab. Step off rear side, Cross, Lead Hook", "Step out, Jab. Step in, Cross, Lead Hook",
+          "Pivot off, Lead Uppercut. Step out, Jab, Cross", "Step in, Jab, Cross. Step off lead side, Lead Hook", "Step sideways, Double Jab. Step out, Check Lead Hook", "Step in, Jab body. Step off lead side, Cross, Lead Hook", "Step off rear side, Cross. Step out, Jab, Cross",
+          "Step in, Lead Hook. Pivot off, Cross, Lead Hook", "Step out, Double Jab. Step in, Cross, Lead Body Hook", "Step sideways, Jab. Step off lead side, Lead Body Hook, Lead Head Hook", "Step in, Jab, Cross. Step out, Double Jab, Cross", "Pivot off, Rear Uppercut. Step out, Jab, Lead Hook",
+          "Step off lead side, Jab. Step in, Cross, Lead Hook, Cross", "Step in, Double Jab. Step sideways, Overhand Rear", "Step out, Check Lead Hook. Step in, Cross, Lead Hook", "Step off rear side, Rear Body Hook. Step out, Jab, Cross", "Step in, Triple Jab. Step out, Cross",
+          "Step sideways, Lead Hook, Cross. Step out, Jab", "Step in, Jab, Rear Uppercut. Pivot off, Lead Hook", "Step out, Jab, Cross. Step off lead side, Cross, Lead Hook", "Step in, Lead Body Hook. Step out, Lead Head Hook, Cross", "Pivot off, Jab, Cross. Step out, Double Jab"
+        ]},
+        { name: "Round 6: ATK - DEF - ATK - MOVE - ATK", chunkMode: "full_seq", combos: [
+          "Jab, Cross. Slip lead. Lead Hook, Cross. Step out. Jab, Cross", "Double Jab. Pull back. Cross, Lead Hook. Pivot off. Lead Hook", "Jab. Slip rear. Cross, Lead Hook. Step off lead side. Double Jab", "Jab, Cross. Roll lead. Lead Hook, Cross. Step out. Jab", "Lead Hook. Roll rear. Cross, Lead Hook. Step sideways. Jab, Cross",
+          "Jab, Cross. High guard block. Rear Uppercut, Lead Hook. Step out. Double Jab, Cross", "Double Jab. Slip lead. Lead Body Hook, Cross. Pivot off. Lead Hook", "Jab. Pull back. Jab, Cross, Lead Hook. Step out. Check Lead Hook", "Jab, Cross. Slip rear. Lead Uppercut, Cross. Step off rear side. Cross, Lead Hook", "Lead Body Hook. Roll lead. Lead Head Hook, Cross. Step out. Jab",
+          "Jab, Cross. Parry lead. Jab, Cross, Lead Hook. Step sideways. Double Jab", "Triple Jab. Pull back. Cross. Step out. Jab, Cross", "Jab. Slip lead. Rear Body Hook, Lead Hook. Step off lead side. Cross", "Jab, Cross. Roll rear. Overhand Rear, Lead Hook. Step out. Jab", "Double Jab. High guard block. Lead Hook, Cross. Pivot off. Lead Hook, Cross",
+          "Jab. Parry rear. Cross, Lead Hook. Step out. Double Jab", "Jab, Cross. Slip lead. Lead Hook, Rear Uppercut. Step sideways. Cross", "Lead Hook, Cross. Pull back. Jab, Cross. Step out. Lead Hook", "Jab. Roll lead. Cross, Lead Body Hook. Step off rear side. Cross", "Double Jab. Slip rear. Lead Hook, Cross. Step out. Triple Jab",
+          "Jab, Cross. High guard block. Lead Uppercut, Cross. Pivot off. Lead Hook", "Jab body. Pull back. Cross, Lead Hook. Step out. Jab, Cross", "Cross. Slip lead. Lead Hook, Cross. Step off lead side. Double Jab", "Jab, Cross. Roll rear. Cross, Lead Hook. Step out. Check Lead Hook", "Double Jab. Parry lead. Cross, Lead Body Hook. Step sideways. Lead Hook"
+        ]}
+      ],
+      muay_thai: [
+        { name: "Round 1: Step In - ATK", chunkMode: null, combos: [
+          "Step in, Jab, Cross, Rear Low Kick", "Step in, Lead Teep, Cross, Lead Hook", "Step in, Jab, Rear Body Kick", "Step in, Lead Horizontal Elbow, Rear Knee", "Step in, Double Jab, Rear Low Kick",
+          "Step in, Jab, Cross, Switch Body Kick", "Step in, Lead Inside Leg Kick, Cross, Lead Hook", "Step in, Rear Knee, Lead Hook", "Step in, Jab, Rear Upward Elbow", "Step in, Lead Teep, Rear Knee",
+          "Step in, Jab, Cross, Rear Head Kick", "Step in, Cross, Lead Hook, Rear Low Kick", "Step in, Switch Knee, Lead Horizontal Elbow", "Step in, Jab, Rear Diagonal Elbow", "Step in, Double Jab, Rear Body Kick",
+          "Step in, Lead Hook, Rear Low Kick", "Step in, Jab, Lead Uppercut, Rear Knee", "Step in, Cross, Switch Body Kick", "Step in, Lead Teep, Rear Low Kick", "Step in, Jab, Cross, Rear Knee",
+          "Step in, Rear Upward Elbow, Lead Hook, Rear Low Kick", "Step in, Double Jab, Cross, Rear Low Kick", "Step in, Lead Body Hook, Rear Head Kick", "Step in, Jab, Rear Push Kick", "Step in, Cross, Lead Horizontal Elbow, Rear Knee"
+        ]},
+        { name: "Round 2: Step Out - ATK", chunkMode: null, combos: [
+          "Step out, Lead Teep", "Step out, Rear Teep", "Step out, Jab, Rear Low Kick", "Step out, Rear Body Kick", "Step out, Jab, Cross, Lead Teep",
+          "Step out, Lead Teep, Rear Low Kick", "Step out, Check Lead Hook, Rear Body Kick", "Step out, Double Jab, Rear Teep", "Step out, Rear Push Kick", "Step out, Jab, Switch Body Kick",
+          "Step out, Lead Inside Leg Kick, Cross", "Step out, Rear Low Kick", "Step out, Jab, Cross, Rear Low Kick", "Step out, Lead Teep, Cross", "Step out, Rear High Kick",
+          "Step out, Check Lead Hook, Rear Low Kick", "Step out, Double Jab, Rear Body Kick", "Step out, Jab, Lead Teep", "Step out, Cross, Lead Hook, Rear Teep", "Step out, Switch Low Kick",
+          "Step out, Rear Knee, Lead Teep", "Step out, Jab, Cross, Rear Body Kick", "Step out, Lead Teep, Switch Body Kick", "Step out, Double Jab, Cross", "Step out, Rear Body Kick, Lead Teep"
+        ]},
+        { name: "Round 3: Move / Step Off - ATK", chunkMode: null, combos: [
+          "Step off lead side, Rear Body Kick", "Step off rear side, Switch Body Kick", "Pivot off, Rear Low Kick", "Step sideways, Lead Teep", "Step off lead side, Lead Hook, Rear Low Kick",
+          "Step off rear side, Cross, Switch Body Kick", "Pivot off, Jab, Cross, Rear Low Kick", "Step sideways, Rear Body Kick", "Step off lead side, Lead Horizontal Elbow, Rear Knee", "Step off rear side, Rear Knee",
+          "Pivot off, Lead Inside Leg Kick, Cross", "Step sideways, Double Jab, Rear Low Kick", "Step off lead side, Rear Head Kick", "Step off rear side, Cross, Lead Hook, Rear Body Kick", "Pivot off, Switch Knee",
+          "Step sideways, Rear Push Kick", "Step off lead side, Lead Uppercut, Rear Low Kick", "Step off rear side, Rear Diagonal Elbow", "Pivot off, Lead Hook, Rear Body Kick", "Step sideways, Jab, Rear Body Kick",
+          "Step off lead side, Rear Low Kick, Cross", "Step off rear side, Switch Low Kick, Cross", "Pivot off, Double Jab, Rear Head Kick", "Step sideways, Lead Teep, Rear Low Kick", "Step off lead side, Cross, Rear Low Kick"
+        ]},
+        { name: "Round 4: ATK - MOVE - ATK", chunkMode: "atk_move_atk", combos: [
+          "Jab, Cross. Step out. Lead Teep", "Lead Teep. Step off lead side. Rear Body Kick", "Jab, Rear Low Kick. Step out. Rear Teep", "Double Jab. Step sideways. Switch Body Kick", "Cross, Lead Hook. Pivot off. Rear Low Kick",
+          "Rear Body Kick. Step out. Lead Teep", "Jab, Cross. Step in. Rear Knee", "Lead Inside Leg Kick. Step off rear side. Cross, Lead Hook", "Switch Body Kick. Step out. Jab, Rear Low Kick", "Jab. Step off lead side. Rear Body Kick",
+          "Lead Horizontal Elbow. Step out. Rear Push Kick", "Double Jab. Step in. Rear Low Kick", "Rear Low Kick. Step sideways. Cross, Switch Body Kick", "Jab, Cross. Pivot off. Rear Head Kick", "Rear Knee. Step out. Lead Teep",
+          "Jab, Lead Hook. Step off lead side. Rear Low Kick", "Lead Teep. Step in. Lead Horizontal Elbow, Rear Knee", "Cross. Step out. Rear Body Kick", "Switch Knee. Step out. Lead Teep", "Jab, Cross. Step off rear side. Rear Low Kick",
+          "Double Jab. Pivot off. Rear Body Kick", "Rear Teep. Step in. Jab, Cross, Rear Low Kick", "Lead Hook. Step out. Rear Low Kick", "Jab. Step sideways. Switch Body Kick", "Cross, Lead Hook. Step out. Lead Teep"
+        ]},
+        { name: "Round 5: MOVE - ATK - MOVE - ATK", chunkMode: "move_atk_move_atk", combos: [
+          "Step in, Jab, Cross. Step out, Lead Teep", "Step off lead side, Lead Hook. Step out, Rear Body Kick", "Step in, Lead Teep. Step sideways, Rear Low Kick", "Step out, Rear Teep. Step in, Cross, Lead Hook", "Step in, Double Jab. Pivot off, Rear Body Kick",
+          "Step sideways, Jab. Step out, Switch Body Kick", "Step in, Rear Knee. Step out, Lead Teep", "Step off rear side, Cross. Step out, Rear Low Kick", "Step in, Lead Horizontal Elbow. Step out, Rear Push Kick", "Step out, Lead Teep. Step in, Jab, Cross, Rear Low Kick",
+          "Pivot off, Rear Low Kick. Step out, Lead Teep", "Step in, Jab, Rear Body Kick. Step out, Rear Teep", "Step off lead side, Lead Inside Leg Kick. Step in, Cross, Lead Hook", "Step in, Switch Body Kick. Step out, Jab, Rear Low Kick", "Step sideways, Double Jab. Pivot off, Rear Head Kick",
+          "Step in, Cross, Lead Hook. Step out, Rear Low Kick", "Step out, Rear Body Kick. Step in, Rear Knee", "Step off lead side, Jab. Step out, Lead Teep", "Step in, Rear Upward Elbow. Step out, Rear Teep", "Pivot off, Cross. Step out, Switch Body Kick",
+          "Step in, Lead Teep. Step off lead side, Rear Body Kick", "Step out, Jab, Cross. Step in, Rear Low Kick", "Step sideways, Lead Hook. Step out, Rear Teep", "Step in, Double Jab. Step out, Lead Teep", "Step off rear side, Rear Low Kick. Step out, Cross, Lead Hook"
+        ]},
+        { name: "Round 6: ATK - DEF - ATK - MOVE - ATK", chunkMode: "full_seq", combos: [
+          "Jab, Cross. Check lead leg. Rear Body Kick. Step out. Lead Teep", "Lead Teep. Check rear leg. Cross, Lead Hook. Step off lead side. Rear Low Kick", "Jab. Lean back. Rear Body Kick. Step out. Rear Teep", "Double Jab. High guard block. Rear Knee. Pivot off. Rear Low Kick", "Jab, Cross. Parry lead. Switch Body Kick. Step out. Lead Teep",
+          "Rear Low Kick. Check lead leg. Cross, Rear Low Kick. Step sideways. Lead Teep", "Jab, Lead Hook. Lean back. Rear Head Kick. Step out. Rear Teep", "Lead Teep. Check rear leg. Jab, Cross, Rear Low Kick. Step in. Rear Knee", "Cross. High guard block. Lead Hook, Rear Body Kick. Step out. Lead Teep", "Double Jab. Check lead leg. Rear Low Kick. Pivot off. Switch Body Kick",
+          "Jab, Cross. Lean back. Lead Teep. Step in. Cross, Lead Hook", "Rear Body Kick. Check rear leg. Rear Low Kick. Step out. Lead Teep", "Jab. Parry rear. Lead Horizontal Elbow, Rear Knee. Step out. Rear Teep", "Switch Body Kick. High guard block. Cross, Lead Hook. Step off lead side. Rear Low Kick", "Double Jab. Check lead leg. Switch Knee. Step out. Lead Teep",
+          "Jab, Cross. Lean back. Rear Push Kick. Step sideways. Jab, Rear Low Kick", "Lead Hook. Check rear leg. Rear Body Kick. Step out. Lead Teep", "Jab. High guard block. Rear Upward Elbow. Pivot off. Rear Low Kick", "Lead Teep. Parry lead. Cross, Switch Body Kick. Step out. Rear Teep", "Cross, Lead Hook. Check lead leg. Rear Low Kick. Step out. Lead Teep",
+          "Double Jab. Lean back. Rear Body Kick. Step off rear side. Cross", "Jab, Cross. Check rear leg. Switch Body Kick. Step out. Lead Teep", "Rear Low Kick. High guard block. Cross, Lead Hook. Step in. Rear Knee", "Jab. Check lead leg. Lead Inside Leg Kick, Cross. Step out. Rear Teep", "Lead Teep. Lean back. Rear Head Kick. Step out. Jab, Cross"
+        ]}
+      ],
+      japanese_kickboxing: [
+        { name: "Round 1: Step In - ATK", chunkMode: null, combos: [
+          "Step in, Jab, Cross, Rear Calf Kick", "Step in, Lead Inside Calf Kick, Cross", "Step in, Jab, Lead Liver Hook, Rear Low Kick", "Step in, Double Jab, Rear Calf Kick", "Step in, Jab, Cross, Lead Liver Hook",
+          "Step in, Cross, Lead Hook, Rear Calf Kick", "Step in, Lead Teep, Cross, Rear Low Kick", "Step in, Jab, Rear Body Kick", "Step in, Double Jab, Overhand Rear", "Step in, Lead Inside Calf Kick, Jab, Cross",
+          "Step in, Jab, Cross, Switch Body Kick", "Step in, Lead Liver Hook, Rear Low Kick", "Step in, Triple Jab, Rear Calf Kick", "Step in, Jab, Rear Uppercut, Lead Hook", "Step in, Cross, Lead Liver Hook, Rear Calf Kick",
+          "Step in, Jab body, Jab head, Rear Low Kick", "Step in, Double Jab, Lead Liver Hook", "Step in, Jab, Cross, Rear Head Kick", "Step in, Lead Hook, Cross, Rear Calf Kick", "Step in, Lead Uppercut, Cross, Rear Low Kick",
+          "Step in, Jab, Cross, Lead Body Hook, Rear Low Kick", "Step in, Rear Calf Kick, Cross, Lead Hook", "Step in, Jab, Switch Knee", "Step in, Cross, Rear Calf Kick", "Step in, Double Jab, Switch Body Kick"
+        ]},
+        { name: "Round 2: Step Out - ATK", chunkMode: null, combos: [
+          "Step out, Lead Teep", "Step out, Rear Calf Kick", "Step out, Jab, Rear Calf Kick", "Step out, Check Lead Hook, Rear Low Kick", "Step out, Lead Inside Calf Kick",
+          "Step out, Jab, Cross, Lead Teep", "Step out, Double Jab, Rear Calf Kick", "Step out, Rear Body Kick", "Step out, Lead Teep, Rear Low Kick", "Step out, Cross, Lead Hook",
+          "Step out, Check Lead Hook, Rear Calf Kick", "Step out, Jab, Rear Body Kick", "Step out, Rear High Kick", "Step out, Double Jab, Lead Teep", "Step out, Lead Calf Kick, Cross",
+          "Step out, Jab, Cross, Rear Calf Kick", "Step out, Rear Push Kick", "Step out, Spinning Back Kick", "Step out, Lead Hook, Rear Calf Kick", "Step out, Jab, Lead Liver Hook",
+          "Step out, Triple Jab", "Step out, Switch Body Kick", "Step out, Cross, Rear Calf Kick", "Step out, Double Jab, Cross", "Step out, Rear Calf Kick, Lead Teep"
+        ]},
+        { name: "Round 3: Move / Step Off - ATK", chunkMode: null, combos: [
+          "Step off lead side, Lead Liver Hook, Rear Low Kick", "Step off rear side, Rear Calf Kick", "Pivot off, Lead Hook, Cross, Rear Calf Kick", "Step sideways, Lead Inside Calf Kick, Cross", "Step off lead side, Rear Body Kick",
+          "Step off rear side, Cross, Lead Liver Hook", "Pivot off, Rear Low Kick", "Step sideways, Jab, Cross, Rear Calf Kick", "Step off lead side, Lead Hook, Rear Head Kick", "Step off rear side, Switch Body Kick",
+          "Pivot off, Double Jab, Rear Calf Kick", "Step sideways, Lead Teep, Rear Low Kick", "Step off lead side, Overhand Rear, Lead Hook", "Step off rear side, Rear Uppercut, Lead Hook", "Pivot off, Lead Liver Hook, Cross",
+          "Step sideways, Jab, Rear Body Kick", "Step off lead side, Cross, Rear Calf Kick", "Step off rear side, Lead Inside Calf Kick, Cross", "Pivot off, Rear High Kick", "Step sideways, Double Jab, Lead Liver Hook",
+          "Step off lead side, Jumping Switch Knee", "Step off rear side, Cross, Switch Body Kick", "Pivot off, Jab, Lead Liver Hook, Rear Low Kick", "Step sideways, Rear Calf Kick", "Step off lead side, Lead Body Hook, Lead Head Hook"
+        ]},
+        { name: "Round 4: ATK - MOVE - ATK", chunkMode: "atk_move_atk", combos: [
+          "Jab, Cross. Step out. Rear Calf Kick", "Lead Inside Calf Kick. Step off lead side. Cross, Lead Liver Hook", "Double Jab. Step sideways. Rear Calf Kick", "Jab, Lead Liver Hook. Step out. Rear Low Kick", "Rear Calf Kick. Pivot off. Cross, Lead Hook",
+          "Jab, Cross. Step in. Lead Liver Hook", "Lead Teep. Step out. Rear Body Kick", "Cross, Lead Hook. Step off rear side. Rear Calf Kick", "Double Jab. Step out. Lead Teep", "Jab. Step off lead side. Rear Head Kick",
+          "Rear Body Kick. Step out. Jab, Rear Calf Kick", "Jab, Cross. Pivot off. Switch Body Kick", "Lead Liver Hook. Step out. Rear Low Kick", "Triple Jab. Step sideways. Rear Calf Kick", "Jab, Rear Uppercut. Step out. Lead Hook, Rear Low Kick",
+          "Lead Inside Calf Kick. Step in. Cross, Rear Calf Kick", "Switch Body Kick. Step out. Lead Teep", "Jab, Cross. Step off lead side. Lead Liver Hook", "Double Jab. Pivot off. Rear Body Kick", "Cross. Step out. Rear Calf Kick",
+          "Lead Hook. Step sideways. Rear Low Kick", "Jab. Step in. Jumping Switch Knee", "Rear Calf Kick. Step out. Jab, Cross", "Double Jab. Step off rear side. Cross, Rear Low Kick", "Jab, Cross. Step out. Spinning Back Kick"
+        ]},
+        { name: "Round 5: MOVE - ATK - MOVE - ATK", chunkMode: "move_atk_move_atk", combos: [
+          "Step in, Jab, Cross. Step out, Rear Calf Kick", "Step off lead side, Lead Liver Hook. Step out, Rear Low Kick", "Step in, Lead Inside Calf Kick. Step sideways, Cross, Lead Hook", "Step out, Lead Teep. Step in, Rear Calf Kick", "Step in, Double Jab. Pivot off, Rear Body Kick",
+          "Step sideways, Jab. Step out, Rear Calf Kick", "Step in, Cross, Lead Liver Hook. Step out, Rear Low Kick", "Step off rear side, Rear Calf Kick. Step in, Jab, Cross", "Step in, Lead Hook. Pivot off, Rear Calf Kick", "Step out, Rear Teep. Step in, Switch Body Kick",
+          "Step in, Jab, Cross. Step off lead side, Lead Liver Hook", "Step sideways, Double Jab. Step out, Lead Teep", "Step in, Lead Teep. Step off rear side, Rear Body Kick", "Pivot off, Lead Hook, Cross. Step out, Rear Calf Kick", "Step in, Rear Uppercut. Step out, Lead Hook, Rear Low Kick",
+          "Step off lead side, Lead Inside Calf Kick. Step in, Cross", "Step in, Triple Jab. Step out, Rear Calf Kick", "Step out, Check Lead Hook. Step in, Rear Low Kick", "Step in, Jab body. Step off lead side, Rear Head Kick", "Pivot off, Cross. Step out, Switch Body Kick",
+          "Step in, Double Jab. Step out, Rear Calf Kick", "Step sideways, Lead Liver Hook. Step out, Rear Low Kick", "Step in, Switch Knee. Step out, Lead Teep", "Step off rear side, Jab, Cross. Step out, Rear Calf Kick", "Step in, Cross. Step sideways, Lead Liver Hook, Rear Low Kick"
+        ]},
+        { name: "Round 6: ATK - DEF - ATK - MOVE - ATK", chunkMode: "full_seq", combos: [
+          "Jab, Cross. Check lead leg. Rear Calf Kick. Step out. Lead Teep", "Lead Inside Calf Kick. Slip lead. Cross, Lead Liver Hook. Step off lead side. Rear Low Kick", "Double Jab. Pull back. Rear Calf Kick. Step out. Lead Teep", "Jab, Lead Liver Hook. High guard block. Cross, Rear Low Kick. Pivot off. Lead Hook", "Jab, Cross. Check rear leg. Rear Body Kick. Step out. Jab, Rear Calf Kick",
+          "Rear Calf Kick. Slip rear. Lead Hook, Rear Low Kick. Step sideways. Lead Teep", "Jab. Lean back. Rear Head Kick. Step out. Double Jab", "Double Jab. Check lead leg. Lead Liver Hook, Rear Calf Kick. Step in. Cross", "Cross, Lead Hook. Parry lead. Rear Body Kick. Step out. Lead Teep", "Jab, Cross. High guard block. Rear Uppercut, Lead Hook. Pivot off. Rear Calf Kick",
+          "Lead Teep. Check rear leg. Cross, Lead Liver Hook. Step out. Rear Low Kick", "Triple Jab. Pull back. Rear Calf Kick. Step sideways. Lead Teep", "Jab, Cross. Slip lead. Lead Body Hook, Lead Head Hook. Step out. Rear Low Kick", "Switch Body Kick. High guard block. Cross, Rear Calf Kick. Step off lead side. Lead Hook", "Double Jab. Lean back. Jumping Switch Knee. Step out. Lead Teep",
+          "Jab. Check lead leg. Lead Inside Calf Kick, Cross. Step out. Rear Calf Kick", "Rear Body Kick. Check rear leg. Cross, Lead Liver Hook. Step in. Rear Low Kick", "Jab, Cross. Parry rear. Switch Body Kick. Step out. Lead Teep", "Lead Liver Hook. Roll lead. Lead Head Hook, Rear Calf Kick. Pivot off. Cross", "Double Jab. Check lead leg. Rear Body Kick. Step out. Jab, Cross",
+          "Jab, Cross. Slip rear. Overhand Rear, Rear Low Kick. Step sideways. Lead Teep", "Lead Hook. Pull back. Rear Calf Kick. Step out. Double Jab", "Jab. High guard block. Lead Liver Hook, Rear Low Kick. Step off rear side. Cross", "Cross. Check rear leg. Rear Body Kick. Step out. Lead Teep", "Double Jab. Lean back. Spinning Back Kick. Step out. Jab, Rear Calf Kick"
+        ]}
+      ],
+      dutch_kickboxing: [
+        { name: "Round 1: Step In - ATK", chunkMode: null, combos: [
+          "Step in, Jab, Cross, Lead Hook, Heavy Rear Low Kick", "Step in, Double Jab, Cross, Rear Low Kick", "Step in, Jab, Cross, Switch Low Kick", "Step in, Lead Hook, Cross, Heavy Rear Low Kick", "Step in, Jab, Cross, Lead Body Hook, Rear Low Kick",
+          "Step in, Triple Jab, Cross, Rear Low Kick", "Step in, Jab, Lead Hook, Cross, Rear Low Kick", "Step in, Cross, Lead Hook, Cross, Switch Low Kick", "Step in, Double Jab, Overhand Rear, Rear Low Kick", "Step in, Jab, Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+          "Step in, Lead Body Hook, Lead Head Hook, Rear Low Kick", "Step in, Jab, Rear Body Hook, Lead Hook, Rear Low Kick", "Step in, Double Jab, Cross, Lead Hook, Heavy Rear Low Kick", "Step in, Cross, Lead Body Hook, Rear Low Kick", "Step in, Jab, Cross, Lead Uppercut, Cross, Rear Low Kick",
+          "Step in, Jab body, Jab head, Cross, Rear Low Kick", "Step in, Lead Uppercut, Cross, Lead Hook, Rear Low Kick", "Step in, Double Jab, Lead Hook, Rear Low Kick", "Step in, Jab, Cross, Lead Hook, Cross, Rear Low Kick", "Step in, Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+          "Step in, Jab, Cross, Jab, Cross, Heavy Rear Low Kick", "Step in, Lead Hook, Rear Body Hook, Rear Low Kick", "Step in, Double Jab, Rear Body Hook, Lead Hook, Switch Low Kick", "Step in, Triple Jab, Lead Hook, Rear Low Kick", "Step in, Jab, Cross, Lead Liver Hook, Cross, Rear Low Kick"
+        ]},
+        { name: "Round 2: Step Out - ATK", chunkMode: null, combos: [
+          "Step out, Jab, Rear Low Kick", "Step out, Double Jab, Rear Low Kick", "Step out, Check Lead Hook, Rear Low Kick", "Step out, Jab, Cross, Rear Low Kick", "Step out, Lead Teep",
+          "Step out, Rear Low Kick", "Step out, Switch Low Kick", "Step out, Jab, Cross, Lead Hook, Rear Low Kick", "Step out, Double Jab, Cross, Rear Low Kick", "Step out, Check Lead Hook, Cross, Rear Low Kick",
+          "Step out, Lead Hook, Cross, Rear Low Kick", "Step out, Jab, Rear Teep", "Step out, Triple Jab, Rear Low Kick", "Step out, Cross, Lead Hook, Rear Low Kick", "Step out, Double Jab, Lead Hook, Rear Low Kick",
+          "Step out, Jab, Cross, Switch Low Kick", "Step out, Lead Body Hook, Rear Low Kick", "Step out, Rear Push Kick", "Step out, Jab, Lead Hook, Rear Low Kick", "Step out, Cross, Rear Low Kick",
+          "Step out, Double Jab, Cross", "Step out, Check Lead Hook, Lead Teep", "Step out, Jab, Cross, Rear Body Kick", "Step out, Lead Hook, Rear Low Kick", "Step out, Triple Jab, Cross"
+        ]},
+        { name: "Round 3: Move / Step Off - ATK", chunkMode: null, combos: [
+          "Step off lead side, Heavy Rear Low Kick", "Step off rear side, Switch Low Kick", "Pivot off, Lead Hook, Cross, Rear Low Kick", "Step sideways, Jab, Cross, Rear Low Kick", "Step off lead side, Lead Body Hook, Lead Head Hook, Rear Low Kick",
+          "Step off rear side, Cross, Lead Hook, Heavy Rear Low Kick", "Pivot off, Double Jab, Rear Low Kick", "Step sideways, Lead Hook, Cross, Switch Low Kick", "Step off lead side, Jab, Cross, Heavy Rear Low Kick", "Step off rear side, Rear Body Hook, Lead Hook, Rear Low Kick",
+          "Pivot off, Cross, Lead Hook, Cross, Rear Low Kick", "Step sideways, Double Jab, Cross, Rear Low Kick", "Step off lead side, Lead Hook, Rear Low Kick", "Step off rear side, Overhand Rear, Lead Hook, Rear Low Kick", "Pivot off, Rear Uppercut, Lead Hook, Rear Low Kick",
+          "Step sideways, Triple Jab, Rear Low Kick", "Step off lead side, Cross, Rear Low Kick", "Step off rear side, Jab, Cross, Lead Hook, Switch Low Kick", "Pivot off, Lead Uppercut, Cross, Rear Low Kick", "Step sideways, Jab, Rear Low Kick",
+          "Step off lead side, Double Jab, Cross, Rear Low Kick", "Step off rear side, Cross, Lead Body Hook, Rear Low Kick", "Pivot off, Jab, Lead Hook, Cross, Heavy Rear Low Kick", "Step sideways, Switch Low Kick", "Step off lead side, Lead Liver Hook, Rear Low Kick"
+        ]},
+        { name: "Round 4: ATK - MOVE - ATK", chunkMode: "atk_move_atk", combos: [
+          "Jab, Cross. Step out. Heavy Rear Low Kick", "Double Jab. Step off lead side. Cross, Lead Hook, Rear Low Kick", "Jab, Cross, Lead Hook. Step out. Rear Low Kick", "Lead Hook, Cross. Pivot off. Switch Low Kick", "Jab, Rear Low Kick. Step sideways. Double Jab, Cross",
+          "Double Jab, Cross. Step out. Check Lead Hook, Rear Low Kick", "Jab. Step in. Cross, Lead Hook, Heavy Rear Low Kick", "Cross, Lead Hook. Step off rear side. Rear Low Kick", "Jab, Cross. Step off lead side. Lead Body Hook, Rear Low Kick", "Triple Jab. Step out. Rear Low Kick",
+          "Lead Body Hook. Pivot off. Cross, Lead Hook, Rear Low Kick", "Jab, Cross. Step in. Switch Low Kick", "Double Jab. Step sideways. Cross, Rear Low Kick", "Rear Low Kick. Step out. Jab, Cross, Lead Hook", "Jab, Lead Hook. Step off lead side. Heavy Rear Low Kick",
+          "Cross. Step out. Double Jab, Rear Low Kick", "Jab, Cross, Lead Hook. Pivot off. Cross, Rear Low Kick", "Lead Uppercut. Step out. Cross, Lead Hook, Rear Low Kick", "Double Jab. Step in. Lead Hook, Rear Low Kick", "Jab, Cross. Step off rear side. Heavy Rear Low Kick",
+          "Lead Hook. Step out. Jab, Cross, Rear Low Kick", "Jab, Rear Body Hook. Pivot off. Lead Hook, Rear Low Kick", "Switch Low Kick. Step sideways. Jab, Cross, Rear Low Kick", "Triple Jab. Step out. Cross, Lead Hook", "Jab, Cross. Step out. Lead Teep"
+        ]},
+        { name: "Round 5: MOVE - ATK - MOVE - ATK", chunkMode: "move_atk_move_atk", combos: [
+          "Step in, Jab, Cross. Step out, Heavy Rear Low Kick", "Step off lead side, Lead Hook. Step out, Double Jab, Rear Low Kick", "Step in, Double Jab. Step sideways, Cross, Rear Low Kick", "Step out, Jab. Step in, Cross, Lead Hook, Rear Low Kick", "Step in, Jab, Cross, Lead Hook. Pivot off, Rear Low Kick",
+          "Step sideways, Double Jab. Step out, Check Lead Hook, Rear Low Kick", "Step in, Lead Hook, Cross. Step off lead side, Heavy Rear Low Kick", "Step off rear side, Cross. Step out, Jab, Rear Low Kick", "Step in, Jab body. Step out, Cross, Lead Hook, Switch Low Kick", "Step out, Rear Low Kick. Step in, Jab, Cross, Lead Hook",
+          "Pivot off, Lead Hook. Step out, Double Jab, Cross", "Step in, Triple Jab. Step out, Heavy Rear Low Kick", "Step off lead side, Lead Body Hook. Step in, Cross, Rear Low Kick", "Step in, Jab, Cross. Step off rear side, Switch Low Kick", "Step sideways, Cross, Lead Hook. Step out, Rear Low Kick",
+          "Step in, Double Jab, Cross. Pivot off, Lead Hook, Rear Low Kick", "Step out, Check Lead Hook. Step in, Cross, Rear Low Kick", "Step in, Rear Uppercut. Step out, Lead Hook, Rear Low Kick", "Step off lead side, Jab. Step in, Cross, Heavy Rear Low Kick", "Step in, Lead Liver Hook. Step out, Cross, Rear Low Kick",
+          "Pivot off, Jab, Cross. Step out, Double Jab, Rear Low Kick", "Step in, Switch Low Kick. Step out, Jab, Cross", "Step sideways, Lead Hook, Cross. Step in, Rear Low Kick", "Step in, Double Jab. Step out, Heavy Rear Low Kick", "Step off rear side, Jab. Step out, Cross, Lead Hook, Rear Low Kick"
+        ]},
+        { name: "Round 6: ATK - DEF - ATK - MOVE - ATK", chunkMode: "full_seq", combos: [
+          "Jab, Cross. High guard block. Lead Hook, Heavy Rear Low Kick. Step out. Double Jab", "Double Jab. Check lead leg. Cross, Lead Hook, Rear Low Kick. Step off lead side. Switch Low Kick", "Jab, Cross, Lead Hook. High guard block. Cross, Rear Low Kick. Step out. Jab, Cross", "Lead Hook, Cross. Slip lead. Rear Uppercut, Lead Hook, Rear Low Kick. Pivot off. Heavy Rear Low Kick", "Jab. Check rear leg. Double Jab, Cross, Rear Low Kick. Step sideways. Lead Hook",
+          "Double Jab, Cross. High guard block. Lead Body Hook, Lead Head Hook, Rear Low Kick. Step out. Jab", "Jab, Cross. Pull back. Cross, Lead Hook, Heavy Rear Low Kick. Step off lead side. Rear Low Kick", "Triple Jab. Check lead leg. Cross, Switch Low Kick. Step out. Double Jab", "Lead Body Hook. High guard block. Lead Head Hook, Cross, Rear Low Kick. Pivot off. Heavy Rear Low Kick", "Jab, Cross. Roll lead. Lead Hook, Cross, Rear Low Kick. Step out. Check Lead Hook",
+          "Double Jab. High guard block. Overhand Rear, Lead Hook, Rear Low Kick. Step sideways. Rear Low Kick", "Jab, Lead Hook. Check rear leg. Cross, Heavy Rear Low Kick. Step out. Double Jab", "Cross, Lead Hook. High guard block. Rear Low Kick, Cross. Step in. Lead Hook, Rear Low Kick", "Jab, Cross. Slip rear. Lead Uppercut, Cross, Rear Low Kick. Step out. Jab", "Lead Hook. Check lead leg. Cross, Lead Hook, Switch Low Kick. Step off rear side. Rear Low Kick",
+          "Double Jab. High guard block. Rear Body Hook, Lead Hook, Rear Low Kick. Step out. Jab, Cross", "Jab, Cross. Parry lead. Lead Hook, Heavy Rear Low Kick. Pivot off. Cross", "Triple Jab. Pull back. Cross, Rear Low Kick. Step out. Lead Teep", "Jab. Check lead leg. Cross, Lead Hook, Rear Low Kick. Step sideways. Double Jab", "Lead Uppercut, Cross. High guard block. Lead Hook, Heavy Rear Low Kick. Step out. Jab",
+          "Double Jab. Roll rear. Cross, Lead Body Hook, Rear Low Kick. Step off lead side. Switch Low Kick", "Jab, Cross. High guard block. Jab, Cross, Heavy Rear Low Kick. Step out. Check Lead Hook", "Cross. Check rear leg. Lead Hook, Cross, Rear Low Kick. Pivot off. Rear Low Kick", "Jab, Lead Hook. Slip lead. Cross, Rear Low Kick. Step out. Double Jab", "Double Jab, Cross. High guard block. Lead Hook, Heavy Rear Low Kick. Step out. Lead Teep"
+        ]}
+      ]
+    };
+
+    // ==========================================
+    // DEF-ATK & ATK-DEF COMBOS (OPTION 2)
+    // ==========================================
+    const DEF_ATK_COMBOS = {
+      boxing: [
+        "Slip lead, Lead Hook, Cross", "Slip rear, Cross, Lead Hook", "Roll lead, Lead Hook, Cross", "Roll rear, Cross, Lead Hook", "Pull back, Cross, Lead Hook",
+        "High guard block, Rear Uppercut, Lead Hook", "Parry lead, Jab, Cross", "Parry rear, Cross, Lead Hook", "Slip lead, Lead Body Hook, Lead Head Hook", "Slip rear, Rear Body Hook, Lead Hook",
+        "Pull back, Double Jab, Cross", "Roll lead, Lead Uppercut, Cross", "Roll rear, Overhand Rear, Lead Hook", "High guard block, Lead Hook, Cross, Lead Hook", "Parry lead, Double Jab, Cross",
+        "Slip lead, Cross, Lead Hook", "Slip rear, Lead Uppercut, Cross", "Pull back, Jab, Cross, Lead Hook", "Roll lead, Rear Body Hook, Lead Hook", "High guard block, Cross, Lead Body Hook",
+        "Parry rear, Jab, Lead Hook, Cross", "Slip lead, Lead Uppercut, Cross, Lead Hook", "Slip rear, Cross, Lead Body Hook", "Pull back, Check Lead Hook, Cross", "High guard block, Double Jab, Cross"
+      ],
+      muay_thai: [
+        "Check lead leg, Rear Body Kick", "Check rear leg, Cross, Lead Hook, Rear Low Kick", "Lean back, Rear Body Kick", "High guard block, Lead Hook, Rear Low Kick", "Parry lead, Rear Knee",
+        "Check lead leg, Lead Inside Leg Kick, Cross", "Check rear leg, Switch Body Kick", "Lean back, Rear Head Kick", "High guard block, Rear Horizontal Elbow", "Parry rear, Lead Hook, Rear Low Kick",
+        "Check lead leg, Jab, Cross, Rear Low Kick", "Check rear leg, Lead Teep", "Lean back, Lead Teep, Rear Low Kick", "High guard block, Cross, Switch Body Kick", "Parry lead, Lead Horizontal Elbow, Rear Knee",
+        "Check lead leg, Rear Low Kick", "Check rear leg, Rear Body Kick", "Lean back, Cross, Lead Hook", "High guard block, Rear Upward Elbow, Lead Hook", "Parry rear, Rear Push Kick",
+        "Check lead leg, Switch Knee", "Check rear leg, Jab, Rear Body Kick", "Lean back, Switch Body Kick", "High guard block, Double Jab, Rear Low Kick", "Parry lead, Cross, Rear Low Kick"
+      ],
+      japanese_kickboxing: [
+        "Check lead leg, Rear Calf Kick", "Check rear leg, Cross, Lead Liver Hook", "Slip lead, Lead Liver Hook, Rear Low Kick", "Slip rear, Cross, Rear Calf Kick", "Lean back, Rear Head Kick",
+        "High guard block, Lead Hook, Cross, Rear Calf Kick", "Parry lead, Lead Inside Calf Kick, Cross", "Check lead leg, Cross, Rear Low Kick", "Check rear leg, Switch Body Kick", "Pull back, Rear Calf Kick",
+        "High guard block, Rear Uppercut, Lead Hook, Rear Low Kick", "Slip lead, Lead Body Hook, Lead Head Hook", "Slip rear, Overhand Rear, Rear Calf Kick", "Check lead leg, Rear Body Kick", "Check rear leg, Lead Teep",
+        "Lean back, Spinning Back Kick", "Parry rear, Jab, Cross, Rear Calf Kick", "High guard block, Lead Liver Hook, Rear Low Kick", "Check lead leg, Double Jab, Rear Calf Kick", "Check rear leg, Rear Low Kick",
+        "Pull back, Jab, Cross, Rear Body Kick", "Slip lead, Lead Hook, Rear Calf Kick", "High guard block, Switch Knee", "Check lead leg, Jumping Switch Knee", "Check rear leg, Cross, Lead Hook, Rear Low Kick"
+      ],
+      dutch_kickboxing: [
+        "High guard block, Lead Hook, Heavy Rear Low Kick", "Check lead leg, Cross, Lead Hook, Rear Low Kick", "Check rear leg, Heavy Rear Low Kick", "High guard block, Cross, Lead Hook, Switch Low Kick", "Slip lead, Lead Body Hook, Lead Head Hook, Rear Low Kick",
+        "Slip rear, Cross, Lead Hook, Rear Low Kick", "Parry lead, Jab, Cross, Rear Low Kick", "Check lead leg, Double Jab, Rear Low Kick", "Check rear leg, Cross, Switch Low Kick", "High guard block, Rear Uppercut, Lead Hook, Rear Low Kick",
+        "Pull back, Heavy Rear Low Kick", "Check lead leg, Lead Hook, Cross, Rear Low Kick", "High guard block, Lead Liver Hook, Cross, Rear Low Kick", "Slip lead, Lead Hook, Cross, Heavy Rear Low Kick", "Parry rear, Double Jab, Cross, Rear Low Kick",
+        "Check rear leg, Lead Hook, Rear Low Kick", "High guard block, Jab, Cross, Lead Hook, Rear Low Kick", "Slip rear, Overhand Rear, Rear Low Kick", "Check lead leg, Switch Low Kick", "High guard block, Rear Body Hook, Lead Hook, Rear Low Kick",
+        "Pull back, Jab, Cross, Rear Low Kick", "Check rear leg, Double Jab, Switch Low Kick", "Parry lead, Lead Hook, Rear Low Kick", "High guard block, Lead Uppercut, Cross, Rear Low Kick", "Check lead leg, Heavy Rear Low Kick"
+      ]
+    };
+
+    const ATK_DEF_COMBOS = {
+      boxing: [
+        "Jab, Cross. Slip lead", "Double Jab. Pull back", "Jab, Lead Hook. Roll rear", "Cross, Lead Hook. Roll lead", "Jab. Slip rear",
+        "Jab, Cross, Lead Hook. High guard block", "Lead Body Hook. Roll lead", "Double Jab, Cross. Pull back", "Jab. Parry lead", "Cross. Slip lead",
+        "Jab, Cross. Roll rear", "Triple Jab. Pull back", "Lead Hook, Cross. Slip rear", "Jab, Rear Uppercut. High guard block", "Jab body, Cross head. Slip lead",
+        "Double Jab. Parry rear", "Jab, Cross. Pull back", "Lead Uppercut, Cross. Roll lead", "Rear Body Hook, Lead Hook. Slip lead", "Jab, Cross, Lead Hook. Roll rear",
+        "Cross, Lead Body Hook. High guard block", "Jab. Roll lead", "Double Jab, Lead Hook. Pull back", "Jab, Cross. Slip rear", "Lead Hook. Pull back"
+      ],
+      muay_thai: [
+        "Jab, Cross, Rear Low Kick. Check lead leg", "Lead Teep. Lean back", "Jab, Rear Body Kick. Check rear leg", "Double Jab. High guard block", "Cross, Lead Hook. Check lead leg",
+        "Rear Body Kick. Lean back", "Lead Inside Leg Kick, Cross. Check rear leg", "Jab, Cross. Parry lead", "Switch Body Kick. High guard block", "Lead Horizontal Elbow. Check lead leg",
+        "Rear Low Kick. Check rear leg", "Jab, Lead Teep. Lean back", "Double Jab, Rear Low Kick. Check lead leg", "Cross. Parry rear", "Rear Knee. High guard block",
+        "Jab, Cross, Switch Body Kick. Check rear leg", "Lead Hook, Rear Low Kick. Lean back", "Lead Teep, Cross. Check lead leg", "Rear Push Kick. Check rear leg", "Double Jab. Lean back",
+        "Jab, Rear Diagonal Elbow. High guard block", "Switch Knee. Check lead leg", "Cross, Lead Hook, Rear Body Kick. Check rear leg", "Jab. Parry lead", "Rear Head Kick. Lean back"
+      ],
+      japanese_kickboxing: [
+        "Jab, Cross, Rear Calf Kick. Check lead leg", "Lead Inside Calf Kick, Cross. Slip lead", "Double Jab. Lean back", "Jab, Lead Liver Hook. High guard block", "Rear Calf Kick. Check rear leg",
+        "Cross, Lead Hook. Slip rear", "Jab, Rear Body Kick. Pull back", "Lead Teep. Check lead leg", "Switch Body Kick. High guard block", "Triple Jab. Lean back",
+        "Jab, Cross, Lead Liver Hook. Check rear leg", "Lead Hook, Rear Low Kick. Parry lead", "Double Jab, Overhand Rear. Roll rear", "Rear Body Kick. Check lead leg", "Jab, Rear Uppercut. High guard block",
+        "Cross, Rear Calf Kick. Slip lead", "Lead Inside Calf Kick. Pull back", "Jab, Cross. Parry rear", "Double Jab, Rear Calf Kick. Check rear leg", "Lead Liver Hook, Rear Low Kick. Roll lead",
+        "Rear High Kick. Lean back", "Jab, Switch Knee. High guard block", "Cross, Lead Hook, Rear Calf Kick. Check lead leg", "Double Jab. Slip rear", "Lead Teep, Rear Low Kick. Check rear leg"
+      ],
+      dutch_kickboxing: [
+        "Jab, Cross, Heavy Rear Low Kick. High guard block", "Double Jab, Cross. Check lead leg", "Jab, Cross, Lead Hook. Check rear leg", "Lead Hook, Cross, Rear Low Kick. High guard block", "Triple Jab. Pull back",
+        "Jab, Rear Low Kick. Check lead leg", "Cross, Lead Hook, Switch Low Kick. High guard block", "Double Jab, Lead Hook. Slip lead", "Jab, Cross, Lead Body Hook. Check rear leg", "Lead Body Hook, Lead Head Hook. Roll lead",
+        "Jab, Cross. High guard block", "Rear Low Kick. Check lead leg", "Double Jab, Overhand Rear. Slip rear", "Jab, Lead Hook, Cross. Check rear leg", "Cross, Rear Uppercut. High guard block",
+        "Lead Hook, Heavy Rear Low Kick. Check lead leg", "Jab, Cross, Switch Low Kick. Pull back", "Double Jab, Cross, Rear Low Kick. High guard block", "Jab. Parry lead", "Rear Body Hook, Lead Hook. Roll rear",
+        "Lead Uppercut, Cross. Check lead leg", "Triple Jab, Rear Low Kick. High guard block", "Cross, Lead Body Hook. Check rear leg", "Jab, Cross. Slip lead", "Double Jab. Check lead leg"
+      ]
+    };
+
+    // ==========================================
+    // FEINT / FAKE COMBOS (OPTION 3, R4–R6)
+    // ==========================================
+    const FEINT_COMBOS = {
+      boxing: {
+        feint_atk: [
+          "Feint jab, Cross, Lead Hook", "Feint cross, Lead Hook, Cross", "Feint jab to the body, Jab head, Cross", "Feint level change, Overhand Rear, Lead Hook", "Feint lead hook, Cross, Lead Body Hook",
+          "Feint jab, Lead Uppercut, Cross", "Feint head slip, Jab, Cross, Lead Hook", "Feint double jab, Cross, Lead Hook, Cross", "Feint rear uppercut, Lead Hook, Cross", "Feint jab, Rear Body Hook, Lead Hook",
+          "Feint cross to the body, Jab, Rear Uppercut", "Feint lead body hook, Lead Head Hook, Cross", "Feint step in, Double Jab, Cross", "Feint jab, Lead Hook, Rear Uppercut, Lead Hook", "Feint cross, Lead Body Hook, Lead Head Hook",
+          "Feint level change, Jab, Cross, Lead Body Hook", "Feint lead uppercut, Cross, Lead Hook", "Feint jab, Overhand Rear", "Feint rear hand, Gazelle Lead Hook, Cross", "Feint jab head, Jab body, Lead Hook",
+          "Feint double jab, Lead Body Hook, Cross", "Feint cross, Rear Uppercut, Lead Hook, Cross", "Feint lead hook, Rear Body Hook, Lead Hook", "Feint step in, Triple Jab, Cross", "Feint jab, Cross, Lead Uppercut, Cross"
+        ],
+        atk_feint_atk: [
+          "Jab. Feint jab. Cross, Lead Hook", "Jab, Cross. Feint lead hook. Cross, Lead Hook", "Double Jab. Feint level change. Overhand Rear", "Jab body. Feint jab head. Cross, Lead Body Hook", "Lead Hook. Feint cross. Lead Body Hook, Lead Head Hook",
+          "Jab, Cross. Feint cross. Lead Hook, Cross", "Jab. Feint rear uppercut. Lead Hook, Cross", "Cross. Feint lead hook. Rear Uppercut, Lead Hook", "Jab, Lead Hook. Feint level change. Jab, Cross", "Double Jab. Feint cross. Lead Uppercut, Cross",
+          "Jab, Cross. Feint step in. Double Jab, Cross", "Lead Body Hook. Feint lead head hook. Cross, Lead Hook", "Jab. Feint cross. Jab, Rear Body Hook", "Jab, Cross, Lead Hook. Feint jab. Cross", "Rear Body Hook. Feint lead hook. Lead Uppercut, Cross",
+          "Jab. Feint level change. Lead Hook, Cross, Lead Hook", "Cross, Lead Hook. Feint jab. Overhand Rear", "Double Jab. Feint lead body hook. Lead Head Hook, Cross", "Jab head, Jab body. Feint level change. Cross, Lead Hook", "Lead Hook, Cross. Feint rear uppercut. Lead Hook",
+          "Jab. Feint step in. Cross, Lead Uppercut, Cross", "Jab, Cross. Feint jab body. Lead Hook, Rear Body Hook", "Triple Jab. Feint cross. Lead Hook, Cross", "Lead Uppercut. Feint lead hook. Cross, Lead Hook", "Jab, Rear Uppercut. Feint jab. Cross, Lead Body Hook"
+        ],
+        feint_atk_move_atk: [
+          "Feint jab, Cross. Step out, Jab, Cross", "Feint cross, Lead Hook, Cross. Step off lead side, Lead Hook", "Feint level change, Overhand Rear. Step sideways, Jab, Cross", "Feint jab, Jab, Cross. Step back, Check Lead Hook, Cross", "Feint lead hook, Cross. Pivot off, Lead Uppercut, Cross",
+          "Feint jab body, Jab head. Step in, Cross, Lead Hook", "Feint double jab, Cross. Step off rear side, Cross, Lead Hook", "Feint step in, Jab. Step out, Double Jab, Cross", "Feint cross, Lead Body Hook. Step sideways, Lead Head Hook, Cross", "Feint rear uppercut, Lead Hook, Cross. Step out, Jab",
+          "Feint jab, Lead Hook. Step off lead side, Cross, Lead Hook", "Feint level change, Jab, Cross. Pivot off, Rear Uppercut, Lead Hook", "Feint lead body hook, Lead Head Hook. Step out, Jab, Cross", "Feint cross, Rear Body Hook. Step off rear side, Lead Hook, Cross", "Feint jab, Double Jab. Step sideways, Cross, Lead Hook",
+          "Feint head slip, Jab, Cross. Step out, Triple Jab", "Feint lead uppercut, Cross. Step in, Lead Hook, Rear Body Hook", "Feint jab, Cross, Lead Hook. Step off lead side, Cross", "Feint step in, Lead Hook. Step out, Jab, Cross, Lead Hook", "Feint cross, Jab. Pivot off, Overhand Rear, Lead Hook",
+          "Feint double jab, Lead Body Hook. Step out, Check Lead Hook, Cross", "Feint jab, Rear Uppercut. Step sideways, Lead Hook, Cross", "Feint level change, Cross, Lead Hook. Step out, Jab", "Feint lead hook, Jab, Cross. Step off rear side, Cross, Lead Hook", "Feint cross, Lead Uppercut. Step in, Cross, Lead Body Hook"
+        ]
+      },
+      muay_thai: {
+        feint_atk: [
+          "Fake lead teep, Superman Punch, Rear Low Kick", "Feint jab, Rear Body Kick", "Fake rear low kick, Cross, Lead Hook", "Feint rear knee, Lead Horizontal Elbow, Rear Knee", "Fake switch kick, Lead Hook, Rear Low Kick",
+          "Feint lead teep, Cross, Switch Body Kick", "Fake rear kick, Jab, Cross, Rear Low Kick", "Feint jab, Lead Inside Leg Kick, Cross", "Fake rear teep, Rear Knee", "Feint cross, Lead Hook, Rear Body Kick",
+          "Fake lead hook, Rear Head Kick", "Feint jab, Rear Upward Elbow, Lead Hook", "Fake switch knee, Lead Teep", "Feint rear low kick, Double Jab, Cross", "Fake lead body kick, Overhand Rear, Rear Low Kick",
+          "Feint jab, Switch Body Kick, Cross", "Fake rear elbow, Lead Hook, Rear Knee", "Feint lead teep, Rear Diagonal Elbow", "Fake inside leg kick, Cross, Lead Hook, Rear Body Kick", "Feint cross, Switch Knee",
+          "Fake rear head kick, Rear Low Kick", "Feint double jab, Rear Body Kick", "Fake lead teep, Rear Push Kick", "Feint jab, Lead Body Hook, Rear Head Kick", "Fake switch kick, Cross, Rear Low Kick"
+        ],
+        atk_feint_atk: [
+          "Lead Teep. Fake lead teep. Superman Punch", "Jab. Feint rear kick. Cross, Lead Hook, Rear Low Kick", "Rear Low Kick. Fake rear low kick. Cross, Switch Body Kick", "Jab, Cross. Feint lead hook. Rear Body Kick", "Switch Body Kick. Fake switch kick. Cross, Lead Hook",
+          "Lead Teep. Feint knee. Rear Horizontal Elbow", "Jab. Fake lead teep. Rear Knee, Lead Hook", "Cross. Feint rear low kick. Lead Head Hook, Rear Body Kick", "Lead Inside Leg Kick. Fake inside leg kick. Cross, Lead Hook", "Double Jab. Feint cross. Rear Head Kick",
+          "Rear Teep. Fake rear teep. Jab, Cross, Rear Low Kick", "Jab, Lead Hook. Feint rear body kick. Rear Low Kick", "Switch Knee. Fake switch knee. Lead Elbow, Rear Knee", "Jab, Cross. Feint level change. Rear Upward Elbow", "Rear Body Kick. Fake rear body kick. Cross, Lead Hook",
+          "Jab. Fake cross. Switch Body Kick, Cross", "Lead Hook. Feint rear knee. Rear Low Kick", "Cross, Lead Hook. Fake lead teep. Rear Knee", "Double Jab. Feint switch kick. Rear Diagonal Elbow", "Rear Low Kick. Fake rear low kick. Lead Inside Leg Kick, Cross",
+          "Lead Teep. Fake jab. Rear Body Kick", "Jab, Cross. Feint lead teep. Rear Push Kick", "Lead Hook, Cross. Fake rear head kick. Rear Low Kick", "Jab. Fake switch kick. Lead Uppercut, Rear Knee", "Cross. Feint lead hook. Switch Low Kick, Cross"
+        ],
+        feint_atk_move_atk: [
+          "Fake lead teep, Superman Punch. Step out, Rear Low Kick", "Feint jab, Rear Body Kick. Step off lead side, Cross, Lead Hook", "Fake rear low kick, Cross. Step sideways, Switch Body Kick", "Feint lead teep, Jab, Cross. Step out, Lead Teep", "Fake switch kick, Lead Hook. Step in, Rear Knee",
+          "Feint rear knee, Lead Horizontal Elbow. Step out, Rear Teep", "Fake rear kick, Jab, Rear Low Kick. Step off lead side, Rear Body Kick", "Feint jab, Lead Inside Leg Kick. Step sideways, Cross, Lead Hook", "Fake rear teep, Rear Knee. Step out, Jab, Cross", "Feint cross, Lead Hook. Pivot off, Rear Low Kick",
+          "Fake lead hook, Rear Body Kick. Step out, Lead Teep", "Feint jab, Rear Upward Elbow. Step off rear side, Switch Body Kick", "Fake switch knee, Lead Teep. Step in, Cross, Lead Hook", "Feint rear low kick, Double Jab. Step sideways, Rear Head Kick", "Fake lead body kick, Cross. Step out, Rear Low Kick",
+          "Feint jab, Switch Body Kick. Step off lead side, Lead Hook, Cross", "Fake rear elbow, Lead Hook. Step in, Rear Knee", "Feint lead teep, Rear Diagonal Elbow. Step out, Lead Teep", "Fake inside leg kick, Cross. Step off rear side, Rear Body Kick", "Feint cross, Switch Knee. Step out, Jab, Rear Low Kick",
+          "Fake rear head kick, Rear Low Kick. Step sideways, Cross, Lead Hook", "Feint double jab, Rear Body Kick. Step out, Rear Teep", "Fake lead teep, Rear Push Kick. Step in, Jab, Cross, Lead Hook", "Feint jab, Lead Body Hook. Pivot off, Rear Low Kick", "Fake switch kick, Cross. Step out, Lead Teep"
+        ]
+      },
+      japanese_kickboxing: {
+        feint_atk: [
+          "Fake calf kick, Superman Punch, Lead Hook", "Feint jab, Lead Inside Calf Kick, Cross", "Fake level change, Overhand Rear, Lead Hook", "Feint lead teep, Jumping Switch Knee", "Fake rear calf kick, Cross, Lead Liver Hook",
+          "Feint jab, Rear Body Kick, Cross", "Fake switch kick, Lead Hook, Rear Calf Kick", "Feint cross, Lead Liver Hook, Rear Low Kick", "Fake lead hook, Rear Head Kick", "Feint double jab, Rear Calf Kick",
+          "Fake knee, Cross, Lead Body Hook, Lead Head Hook", "Feint jab, Spinning Backfist", "Fake inside calf kick, Rear Straight, Lead Uppercut", "Feint rear body kick, Lead Hook, Cross, Rear Low Kick", "Fake lead liver hook, Lead Head Hook, Rear Calf Kick",
+          "Feint jab, Switch Body Kick, Cross", "Fake cross, Rear Knee, Lead Hook", "Feint lead teep, Double Jab, Overhand Rear", "Fake rear calf kick, Lead Inside Calf Kick, Cross", "Feint jab head, Jab body, Lead Liver Hook",
+          "Fake switch knee, Lead Calf Kick, Cross", "Feint cross, Spinning Back Kick", "Fake lead body hook, Rear Uppercut, Lead Hook", "Feint jab, Cross, Switch Low Kick", "Fake rear head kick, Lead Liver Hook, Rear Low Kick"
+        ],
+        atk_feint_atk: [
+          "Lead Inside Calf Kick. Fake calf kick. Cross, Lead Hook", "Jab, Cross. Feint lead liver hook. Lead Head Hook, Rear Calf Kick", "Rear Calf Kick. Fake rear calf kick. Superman Punch", "Jab. Feint level change. Overhand Rear, Lead Hook", "Switch Body Kick. Fake switch kick. Cross, Lead Liver Hook",
+          "Lead Teep. Feint knee. Jumping Switch Knee", "Jab, Cross. Feint rear calf kick. Rear Body Kick", "Lead Calf Kick. Fake jab. Cross, Lead Body Hook", "Double Jab. Feint cross. Rear Head Kick", "Cross. Feint lead hook. Lead Liver Hook, Rear Low Kick",
+          "Jab. Fake switch knee. Lead Inside Calf Kick, Cross", "Rear Body Kick. Fake rear body kick. Lead Hook, Cross", "Jab, Lead Liver Hook. Feint rear low kick. Rear Head Kick", "Lead Teep. Fake calf kick. Cross, Lead Hook, Rear Calf Kick", "Double Jab. Feint level change. Rear Knee",
+          "Rear Calf Kick. Fake cross. Lead Hook, Rear Body Kick", "Jab, Cross. Feint lead teep. Spinning Back Kick", "Lead Hook. Feint rear calf kick. Lead Liver Hook, Cross", "Cross. Fake switch kick. Rear Calf Kick", "Jab body. Feint jab head. Overhand Rear, Lead Hook",
+          "Lead Inside Low Kick. Fake lead hook. Rear Straight, Lead Uppercut", "Jab, Cross. Feint spinning backfist. Rear Calf Kick", "Triple Jab. Feint level change. Lead Liver Hook", "Switch Low Kick. Fake switch low kick. Cross, Lead Hook", "Jab, Rear Uppercut. Feint rear calf kick. Lead Head Hook, Rear Low Kick"
+        ],
+        feint_atk_move_atk: [
+          "Fake calf kick, Cross. Step out, Rear Calf Kick", "Feint jab, Lead Liver Hook. Step off lead side, Rear Low Kick", "Fake level change, Overhand Rear. Step sideways, Lead Hook, Cross", "Feint lead teep, Jumping Switch Knee. Step out, Lead Teep", "Fake rear calf kick, Cross, Lead Hook. Step off rear side, Rear Body Kick",
+          "Feint jab, Lead Inside Calf Kick. Step in, Cross, Lead Liver Hook", "Fake switch kick, Lead Hook. Pivot off, Rear Calf Kick", "Feint cross, Lead Liver Hook. Step out, Jab, Rear Low Kick", "Fake lead hook, Rear Body Kick. Step sideways, Cross, Lead Hook", "Feint double jab, Rear Calf Kick. Step in, Jab, Cross",
+          "Fake knee, Cross. Step off lead side, Lead Body Hook, Rear Low Kick", "Feint jab, Spinning Backfist. Step out, Lead Teep", "Fake inside calf kick, Cross. Pivot off, Rear Head Kick", "Feint rear body kick, Lead Hook. Step out, Double Jab, Rear Calf Kick", "Fake lead liver hook, Lead Head Hook. Step sideways, Cross, Rear Low Kick",
+          "Feint jab, Switch Body Kick. Step off lead side, Lead Hook", "Fake cross, Rear Knee. Step out, Jab, Cross, Rear Calf Kick", "Feint lead teep, Double Jab. Step in, Overhand Rear, Lead Hook", "Fake rear calf kick, Lead Inside Calf Kick. Step off rear side, Cross", "Feint jab head, Jab body. Step sideways, Lead Liver Hook, Rear Low Kick",
+          "Fake switch knee, Lead Calf Kick. Step out, Rear Body Kick", "Feint cross, Lead Hook. Step in, Jumping Switch Knee", "Fake lead body hook, Rear Uppercut. Pivot off, Lead Hook, Rear Calf Kick", "Feint jab, Cross. Step out, Lead Teep, Rear Low Kick", "Fake rear head kick, Lead Liver Hook. Step sideways, Cross, Switch Body Kick"
+        ]
+      },
+      dutch_kickboxing: {
+        feint_atk: [
+          "Feint jab, Cross, Lead Hook, Heavy Rear Low Kick", "Fake rear low kick, Double Jab, Cross, Rear Low Kick", "Feint cross, Lead Hook, Cross, Switch Low Kick", "Fake level change, Jab, Cross, Lead Body Hook, Rear Low Kick", "Feint lead hook, Cross, Rear Uppercut, Lead Hook, Rear Low Kick",
+          "Fake switch low kick, Jab, Cross, Lead Hook, Heavy Rear Low Kick", "Feint jab body, Jab head, Cross, Rear Low Kick", "Fake rear low kick, Overhand Rear, Lead Hook, Switch Low Kick", "Feint double jab, Cross, Lead Body Hook, Lead Head Hook, Rear Low Kick", "Fake lead hook, Rear Uppercut, Lead Hook, Cross, Rear Low Kick",
+          "Feint cross, Lead Body Hook, Lead Head Hook, Rear Low Kick", "Fake step in, Triple Jab, Cross, Heavy Rear Low Kick", "Feint jab, Lead Uppercut, Cross, Lead Hook, Rear Low Kick", "Fake rear low kick, Jab, Lead Hook, Cross, Rear Low Kick", "Feint level change, Double Jab, Overhand Rear, Rear Low Kick",
+          "Feint lead body hook, Lead Head Hook, Cross, Switch Low Kick", "Feint jab, Cross, Lead Hook, Cross, Heavy Rear Low Kick", "Fake switch low kick, Double Jab, Cross, Rear Body Hook, Rear Low Kick", "Feint rear uppercut, Lead Hook, Cross, Rear Low Kick", "Feint cross, Jab, Rear Body Hook, Lead Hook, Switch Low Kick",
+          "Feint jab, Lead Hook, Rear Uppercut, Lead Hook, Rear Low Kick", "Fake rear low kick, Jab, Cross, Lead Liver Hook, Cross, Rear Low Kick", "Feint double jab, Lead Body Hook, Rear Uppercut, Rear Low Kick", "Feint level change, Jab, Cross, Jab, Cross, Heavy Rear Low Kick", "Feint cross, Lead Hook, Cross, Lead Hook, Rear Low Kick"
+        ],
+        atk_feint_atk: [
+          "Jab, Cross. Feint lead hook. Cross, Heavy Rear Low Kick", "Jab, Rear Low Kick. Fake rear low kick. Jab, Cross, Lead Hook, Rear Low Kick", "Double Jab. Feint cross. Lead Hook, Cross, Switch Low Kick", "Jab, Cross, Lead Hook. Fake rear low kick. Cross, Lead Body Hook, Rear Low Kick", "Lead Hook, Cross. Feint jab. Double Jab, Rear Low Kick",
+          "Jab body. Feint jab head. Cross, Lead Hook, Heavy Rear Low Kick", "Cross, Lead Hook. Fake switch low kick. Rear Uppercut, Lead Hook, Rear Low Kick", "Double Jab, Cross. Feint level change. Overhand Rear, Lead Hook, Rear Low Kick", "Jab. Feint rear low kick. Cross, Lead Body Hook, Lead Head Hook", "Lead Body Hook. Feint lead head hook. Cross, Lead Hook, Rear Low Kick",
+          "Jab, Cross. Feint rear uppercut. Lead Hook, Cross, Heavy Rear Low Kick", "Rear Low Kick. Fake rear low kick. Double Jab, Cross, Switch Low Kick", "Jab, Lead Hook. Feint cross. Rear Body Hook, Lead Hook, Rear Low Kick", "Triple Jab. Feint level change. Cross, Lead Hook, Rear Low Kick", "Cross. Feint lead hook. Lead Uppercut, Cross, Rear Low Kick",
+          "Jab, Cross, Lead Body Hook. Fake rear low kick. Lead Head Hook, Cross, Rear Low Kick", "Switch Low Kick. Fake switch low kick. Jab, Cross, Lead Hook, Heavy Rear Low Kick", "Double Jab. Feint lead hook. Cross, Rear Uppercut, Rear Low Kick", "Jab, Rear Body Hook. Feint lead hook. Cross, Lead Hook, Switch Low Kick", "Jab, Cross. Fake rear low kick. Double Jab, Overhand Rear, Rear Low Kick",
+          "Lead Uppercut, Cross. Feint lead hook. Rear Low Kick", "Jab, Cross, Lead Hook. Feint cross. Lead Liver Hook, Rear Low Kick", "Double Jab, Cross. Fake switch low kick. Lead Hook, Cross, Rear Low Kick", "Jab. Feint cross. Jab, Cross, Lead Hook, Heavy Rear Low Kick", "Lead Hook, Cross, Lead Hook. Fake rear low kick. Cross, Rear Low Kick"
+        ],
+        feint_atk_move_atk: [
+          "Feint jab, Cross, Lead Hook. Step off lead side, Heavy Rear Low Kick", "Fake rear low kick, Jab, Cross. Step out, Double Jab, Rear Low Kick", "Feint cross, Lead Hook, Cross. Step sideways, Switch Low Kick", "Fake level change, Overhand Rear. Step off lead side, Lead Hook, Rear Low Kick", "Feint lead hook, Cross. Step in, Lead Body Hook, Lead Head Hook, Rear Low Kick",
+          "Fake switch low kick, Jab, Cross. Step out, Check Lead Hook, Rear Low Kick", "Feint jab body, Jab head. Step sideways, Cross, Lead Hook, Rear Low Kick", "Fake rear low kick, Double Jab. Pivot off, Cross, Rear Low Kick", "Feint double jab, Cross. Step off rear side, Rear Uppercut, Lead Hook, Rear Low Kick", "Fake lead hook, Rear Uppercut. Step out, Jab, Cross, Rear Low Kick",
+          "Feint cross, Lead Body Hook. Step off lead side, Cross, Heavy Rear Low Kick", "Fake step in, Triple Jab. Step out, Rear Low Kick", "Feint jab, Lead Uppercut. Step sideways, Cross, Lead Hook, Switch Low Kick", "Fake rear low kick, Jab, Lead Hook. Step in, Cross, Rear Low Kick", "Feint level change, Double Jab. Step off rear side, Cross, Lead Hook, Rear Low Kick",
+          "Feint lead body hook, Lead Head Hook. Step out, Jab, Cross, Rear Low Kick", "Feint jab, Cross, Lead Hook. Pivot off, Heavy Rear Low Kick", "Fake switch low kick, Double Jab, Cross. Step sideways, Rear Low Kick", "Feint rear uppercut, Lead Hook. Step out, Cross, Lead Hook, Rear Low Kick", "Feint cross, Jab. Step in, Rear Body Hook, Lead Hook, Switch Low Kick",
+          "Feint jab, Lead Hook. Step off lead side, Cross, Rear Low Kick", "Fake rear low kick, Jab, Cross. Step sideways, Lead Liver Hook, Rear Low Kick", "Feint double jab, Lead Body Hook. Step out, Cross, Lead Hook, Heavy Rear Low Kick", "Feint level change, Jab, Cross. Step off rear side, Lead Hook, Rear Low Kick", "Feint cross, Lead Hook. Step in, Cross, Lead Hook, Rear Low Kick"
+        ]
+      }
+    };
+
+    // ==========================================
+    // KICK DEFENSE FOCUS (OPTION 5)
+    // ==========================================
+    const KICK_DEFENSE_COMBOS = {
+      muay_thai: {
+        check: [
+          "Check left low kick, Rear Low Kick", "Check right low kick, Cross, Lead Hook", "Check left body kick, Rear Body Kick", "Check right body kick, Switch Body Kick", "Check left low kick, Lead Teep",
+          "Check right low kick, Jab, Cross, Rear Low Kick", "Check left body kick, Cross, Lead Hook, Rear Body Kick", "Check right body kick, Rear Knee", "Check left low kick, Double Jab, Rear Low Kick", "Check right low kick, Lead Hook, Rear Body Kick",
+          "Check left body kick, Lead Horizontal Elbow, Rear Knee", "Check right body kick, Rear Push Kick", "Check left low kick, Lead Inside Leg Kick, Cross", "Check right low kick, Switch Body Kick, Cross", "Check left body kick, Rear Head Kick",
+          "Check right body kick, Jab, Rear Low Kick", "Check left low kick, Cross, Rear Knee", "Check right low kick, Double Jab, Rear Body Kick", "Check left body kick, Lead Hook, Rear Low Kick", "Check right body kick, Cross, Lead Hook",
+          "Check left low kick, Rear Teep", "Check right low kick, Lead Uppercut, Rear Knee", "Check left body kick, Switch Knee", "Check right body kick, Rear Upward Elbow", "Check left low kick, Jab, Cross, Rear Body Kick"
+        ],
+        evade: [
+          "Evade low kick, Rear Low Kick", "Evade middle kick, Rear Body Kick", "Evade high kick, Rear Head Kick", "Evade low kick, Jab, Cross, Rear Low Kick", "Evade middle kick, Cross, Lead Hook",
+          "Evade high kick, Lead Teep", "Evade low kick, Switch Body Kick", "Evade middle kick, Rear Push Kick", "Evade high kick, Cross, Rear Low Kick", "Evade low kick, Double Jab, Rear Body Kick",
+          "Evade middle kick, Rear Knee", "Evade high kick, Lead Hook, Rear Low Kick", "Evade low kick, Lead Inside Leg Kick, Cross", "Evade middle kick, Double Jab, Cross", "Evade high kick, Switch Body Kick",
+          "Evade low kick, Rear Teep", "Evade middle kick, Jab, Rear Low Kick", "Evade high kick, Rear Body Kick", "Evade low kick, Cross, Lead Hook, Rear Low Kick", "Evade middle kick, Switch Knee",
+          "Evade high kick, Lead Inside Leg Kick, Cross", "Evade low kick, Lead Teep, Rear Body Kick", "Evade middle kick, Lead Horizontal Elbow, Rear Knee", "Evade high kick, Double Jab, Rear Low Kick", "Evade low kick, Rear Head Kick"
+        ],
+        blockOrCatch: [
+          "Catch left body kick, Rear Low Kick", "Catch right body kick, Cross, Lead Hook", "Catch left body kick, Rear Straight, Lead Hook", "Catch right body kick, Rear Knee", "Catch left body kick, Sweep, Rear Low Kick",
+          "Catch right body kick, Lead Horizontal Elbow", "Catch left body kick, Rear Body Kick", "Catch right body kick, Cross, Rear Low Kick", "Catch left body kick, Rear Knee", "Catch right body kick, Switch Knee",
+          "Catch left body kick, Lead Uppercut, Rear Low Kick", "Catch right body kick, Lead Teep", "Catch left body kick, Cross, Switch Body Kick", "Catch right body kick, Rear Elbow, Rear Knee", "Catch left body kick, Jab, Cross, Rear Low Kick",
+          "Catch right body kick, Lead Hook, Rear Body Kick", "Catch left body kick, Rear Push Kick", "Catch right body kick, Cross, Lead Body Hook", "Catch left body kick, Rear Head Kick", "Catch right body kick, Double Jab, Rear Low Kick",
+          "Catch left body kick, Lead Hook, Rear Knee", "Catch right body kick, Rear Straight, Rear Low Kick", "Catch left body kick, Sweep, Rear Head Kick", "Catch right body kick, Lead Hook, Rear Low Kick", "Catch left body kick, Cross, Lead Hook, Rear Body Kick"
+        ]
+      },
+      japanese_kickboxing: {
+        check: [
+          "Check left calf kick, Rear Calf Kick", "Check right calf kick, Cross, Lead Liver Hook", "Check left body kick, Rear Body Kick", "Check right body kick, Switch Body Kick", "Check left low kick, Lead Inside Calf Kick, Cross",
+          "Check right low kick, Jab, Cross, Rear Calf Kick", "Check left body kick, Cross, Lead Hook", "Check right body kick, Lead Teep", "Check left calf kick, Double Jab, Rear Low Kick", "Check right calf kick, Lead Liver Hook, Rear Calf Kick",
+          "Check left body kick, Rear Head Kick", "Check right body kick, Cross, Switch Body Kick", "Check left low kick, Rear Calf Kick, Cross", "Check right low kick, Overhand Rear, Lead Hook", "Check left body kick, Jumping Switch Knee",
+          "Check right body kick, Jab, Cross, Rear Low Kick", "Check left calf kick, Lead Hook, Rear Calf Kick", "Check right calf kick, Rear Body Kick", "Check left body kick, Double Jab, Lead Liver Hook", "Check right body kick, Spinning Back Kick",
+          "Check left low kick, Cross, Rear Body Kick", "Check right low kick, Lead Teep, Rear Calf Kick", "Check left body kick, Lead Body Hook, Rear Low Kick", "Check right body kick, Double Jab, Cross", "Check left calf kick, Cross, Lead Hook, Rear Calf Kick"
+        ],
+        evade: [
+          "Evade low kick, Rear Calf Kick", "Evade middle kick, Rear Body Kick", "Evade high kick, Rear Head Kick", "Evade low kick, Cross, Lead Liver Hook", "Evade middle kick, Jab, Cross, Rear Calf Kick",
+          "Evade high kick, Spinning Back Kick", "Evade low kick, Lead Inside Calf Kick, Cross", "Evade middle kick, Switch Body Kick", "Evade high kick, Cross, Lead Hook", "Evade low kick, Double Jab, Rear Low Kick",
+          "Evade middle kick, Lead Teep", "Evade high kick, Rear Calf Kick", "Evade low kick, Overhand Rear, Rear Calf Kick", "Evade middle kick, Lead Liver Hook, Rear Low Kick", "Evade high kick, Double Jab, Rear Body Kick",
+          "Evade low kick, Switch Body Kick", "Evade middle kick, Rear Uppercut, Lead Hook", "Evade high kick, Lead Teep, Rear Low Kick", "Evade low kick, Jab, Lead Liver Hook", "Evade middle kick, Cross, Rear Calf Kick",
+          "Evade high kick, Rear Body Kick", "Evade low kick, Jumping Switch Knee", "Evade middle kick, Double Jab, Cross", "Evade high kick, Lead Hook, Rear Calf Kick", "Evade low kick, Rear Head Kick"
+        ],
+        blockOrCatch: [
+          "Dutch block left body kick, Rear Calf Kick", "Dutch block right body kick, Cross, Lead Hook", "Dutch block left body kick, Rear Straight, Lead Liver Hook", "Dutch block right body kick, Rear Low Kick", "Dutch block left body kick, Lead Hook, Cross, Rear Calf Kick",
+          "Dutch block right body kick, Switch Body Kick", "Dutch block left body kick, Cross, Rear Body Kick", "Dutch block right body kick, Lead Inside Calf Kick, Cross", "Dutch block left body kick, Rear Uppercut, Lead Hook", "Dutch block right body kick, Double Jab, Rear Calf Kick",
+          "Dutch block left body kick, Lead Liver Hook, Rear Low Kick", "Dutch block right body kick, Cross, Lead Hook, Rear Low Kick", "Dutch block left body kick, Rear Head Kick", "Dutch block right body kick, Jab, Rear Calf Kick", "Dutch block left body kick, Overhand Rear, Lead Hook",
+          "Dutch block right body kick, Lead Teep", "Dutch block left body kick, Cross, Lead Body Hook, Rear Low Kick", "Dutch block right body kick, Switch Knee", "Dutch block left body kick, Lead Hook, Rear Body Kick", "Dutch block right body kick, Double Jab, Lead Liver Hook",
+          "Dutch block left body kick, Rear Calf Kick, Cross", "Dutch block right body kick, Spinning Back Kick", "Dutch block left body kick, Jab, Cross, Rear Low Kick", "Dutch block right body kick, Lead Hook, Rear Calf Kick", "Dutch block left body kick, Cross, Switch Body Kick"
+        ]
+      },
+      dutch_kickboxing: {
+        check: [
+          "Check left low kick, Heavy Rear Low Kick", "Check right low kick, Cross, Lead Hook, Rear Low Kick", "Check left body kick, Cross, Heavy Rear Low Kick", "Check right body kick, Lead Hook, Cross, Switch Low Kick", "Check left low kick, Double Jab, Cross, Rear Low Kick",
+          "Check right low kick, Jab, Cross, Lead Hook, Rear Low Kick", "Check left body kick, Rear Low Kick", "Check right body kick, Lead Body Hook, Rear Low Kick", "Check left low kick, Switch Low Kick", "Check right low kick, Cross, Lead Hook",
+          "Check left body kick, Lead Hook, Rear Low Kick", "Check right body kick, Double Jab, Cross", "Check left low kick, Jab, Cross, Heavy Rear Low Kick", "Check right low kick, Rear Body Kick", "Check left body kick, Rear Uppercut, Lead Hook, Rear Low Kick",
+          "Check right body kick, Cross, Lead Body Hook, Rear Low Kick", "Check left low kick, Triple Jab, Rear Low Kick", "Check right low kick, Lead Hook, Heavy Rear Low Kick", "Check left body kick, Switch Low Kick, Cross", "Check right body kick, Jab, Rear Low Kick",
+          "Check left low kick, Cross, Lead Liver Hook, Rear Low Kick", "Check right low kick, Double Jab, Switch Low Kick", "Check left body kick, Jab, Cross, Rear Low Kick", "Check right body kick, Lead Uppercut, Cross, Rear Low Kick", "Check left low kick, Heavy Rear Low Kick, Cross"
+        ],
+        evade: [
+          "Evade low kick, Heavy Rear Low Kick", "Evade middle kick, Cross, Lead Hook, Rear Low Kick", "Evade high kick, Jab, Cross, Rear Low Kick", "Evade low kick, Double Jab, Cross", "Evade middle kick, Lead Hook, Rear Low Kick",
+          "Evade high kick, Heavy Rear Low Kick", "Evade low kick, Switch Low Kick", "Evade middle kick, Rear Body Kick", "Evade high kick, Cross, Lead Hook, Rear Low Kick", "Evade low kick, Jab, Rear Low Kick",
+          "Evade middle kick, Double Jab, Rear Low Kick", "Evade high kick, Lead Teep", "Evade low kick, Cross, Heavy Rear Low Kick", "Evade middle kick, Lead Body Hook, Rear Low Kick", "Evade high kick, Switch Low Kick",
+          "Evade low kick, Triple Jab, Rear Low Kick", "Evade middle kick, Cross, Lead Hook", "Evade high kick, Rear Body Kick", "Evade low kick, Lead Hook, Cross, Rear Low Kick", "Evade middle kick, Overhand Rear, Rear Low Kick",
+          "Evade high kick, Double Jab, Cross, Rear Low Kick", "Evade low kick, Rear Uppercut, Lead Hook", "Evade middle kick, Jab, Cross, Switch Low Kick", "Evade high kick, Lead Hook, Rear Low Kick", "Evade low kick, Cross, Lead Body Hook, Rear Low Kick"
+        ],
+        blockOrCatch: [
+          "Dutch block left body kick, Heavy Rear Low Kick", "Dutch block right body kick, Cross, Lead Hook, Rear Low Kick", "Dutch block left body kick, Lead Hook, Cross, Rear Low Kick", "Dutch block right body kick, Switch Low Kick", "Dutch block left body kick, Cross, Heavy Rear Low Kick",
+          "Dutch block right body kick, Jab, Cross, Rear Low Kick", "Dutch block left body kick, Double Jab, Rear Low Kick", "Dutch block right body kick, Lead Body Hook, Lead Head Hook, Rear Low Kick", "Dutch block left body kick, Rear Uppercut, Lead Hook, Rear Low Kick", "Dutch block right body kick, Cross, Lead Hook, Switch Low Kick",
+          "Dutch block left body kick, Jab, Rear Low Kick", "Dutch block right body kick, Lead Hook, Heavy Rear Low Kick", "Dutch block left body kick, Rear Body Kick", "Dutch block right body kick, Double Jab, Cross, Rear Low Kick", "Dutch block left body kick, Lead Liver Hook, Cross, Rear Low Kick",
+          "Dutch block right body kick, Overhand Rear, Rear Low Kick", "Dutch block left body kick, Jab, Cross, Lead Hook, Rear Low Kick", "Dutch block right body kick, Lead Uppercut, Cross, Rear Low Kick", "Dutch block left body kick, Triple Jab, Rear Low Kick", "Dutch block right body kick, Rear Low Kick, Cross",
+          "Dutch block left body kick, Lead Hook, Rear Low Kick", "Dutch block right body kick, Double Jab, Lead Hook, Rear Low Kick", "Dutch block left body kick, Cross, Lead Body Hook, Rear Low Kick", "Dutch block right body kick, Switch Low Kick, Cross", "Dutch block left body kick, Jab, Cross, Heavy Rear Low Kick"
+        ]
+      }
+    };
+
+    // ==========================================
+    // STANCE SWITCHING WORKOUTS (OPTION 6)
+    // ==========================================
+    const STANCE_SWITCH_WORKOUTS = {
+      muay_thai: [
+        { name: "Round 1: ATK - Switch Stance", chunkMode: null, combos: [
+          "Jab, Cross. Step forward into opposite stance", "Lead Teep. Step back into opposite stance", "Jab, Rear Low Kick. Step forward into opposite stance", "Double Jab. Step back into opposite stance", "Cross, Lead Hook. Step forward into opposite stance",
+          "Rear Body Kick. Step back into opposite stance", "Lead Horizontal Elbow. Step forward into opposite stance", "Jab, Rear Body Kick. Step back into opposite stance", "Lead Inside Leg Kick. Step forward into opposite stance", "Rear Knee. Step back into opposite stance",
+          "Jab, Cross, Rear Low Kick. Step forward into opposite stance", "Switch Body Kick. Step back into opposite stance", "Lead Hook. Step forward into opposite stance", "Double Jab, Lead Teep. Step back into opposite stance", "Cross, Rear Low Kick. Step forward into opposite stance",
+          "Rear Teep. Step back into opposite stance", "Jab, Lead Uppercut. Step forward into opposite stance", "Rear Head Kick. Step back into opposite stance", "Lead Body Hook. Step forward into opposite stance", "Jab, Cross, Lead Teep. Step back into opposite stance",
+          "Rear Upward Elbow. Step forward into opposite stance", "Double Jab, Rear Low Kick. Step back into opposite stance", "Cross, Lead Horizontal Elbow. Step forward into opposite stance", "Lead Teep, Rear Body Kick. Step back into opposite stance", "Jab, Cross, Lead Hook. Step forward into opposite stance"
+        ]},
+        { name: "Round 2: Switch Stance - ATK", chunkMode: null, combos: [
+          "Step forward into opposite stance, Rear Body Kick", "Step back into opposite stance, Lead Teep", "Step forward into opposite stance, Cross, Lead Hook", "Step back into opposite stance, Rear Low Kick", "Step forward into opposite stance, Lead Horizontal Elbow, Rear Knee",
+          "Step back into opposite stance, Rear Push Kick", "Step forward into opposite stance, Jab, Cross, Rear Low Kick", "Step back into opposite stance, Switch Body Kick", "Step forward into opposite stance, Rear Knee", "Step back into opposite stance, Double Jab, Lead Teep",
+          "Step forward into opposite stance, Cross, Rear Body Kick", "Step back into opposite stance, Rear Head Kick", "Step forward into opposite stance, Lead Hook, Rear Low Kick", "Step back into opposite stance, Jab, Rear Body Kick", "Step forward into opposite stance, Rear Upward Elbow",
+          "Step back into opposite stance, Lead Inside Leg Kick, Cross", "Step forward into opposite stance, Double Jab, Rear Knee", "Step back into opposite stance, Rear Teep", "Step forward into opposite stance, Cross, Lead Horizontal Elbow", "Step back into opposite stance, Rear Low Kick, Cross",
+          "Step forward into opposite stance, Switch Knee", "Step back into opposite stance, Jab, Cross, Lead Teep", "Step forward into opposite stance, Lead Body Hook, Rear Body Kick", "Step back into opposite stance, Check Lead Hook, Rear Low Kick", "Step forward into opposite stance, Cross, Switch Body Kick"
+        ]},
+        { name: "Round 3: ATK - Switch Stance - ATK", chunkMode: "atk_switch_atk", combos: [
+          "Jab, Cross. Step forward into opposite stance. Rear Body Kick", "Lead Teep. Step back into opposite stance. Rear Low Kick", "Jab, Rear Low Kick. Step forward into opposite stance. Cross, Lead Hook", "Double Jab. Step back into opposite stance. Rear Push Kick", "Cross, Lead Hook. Step forward into opposite stance. Rear Knee",
+          "Rear Body Kick. Step back into opposite stance. Lead Teep", "Jab. Step forward into opposite stance. Lead Horizontal Elbow, Rear Knee", "Rear Low Kick. Step back into opposite stance. Switch Body Kick", "Lead Inside Leg Kick. Step forward into opposite stance. Cross, Rear Body Kick", "Double Jab. Step back into opposite stance. Rear Head Kick",
+          "Jab, Cross. Step forward into opposite stance. Rear Upward Elbow", "Rear Teep. Step back into opposite stance. Jab, Cross, Rear Low Kick", "Lead Hook. Step forward into opposite stance. Rear Knee", "Jab, Rear Body Kick. Step back into opposite stance. Lead Teep", "Cross. Step forward into opposite stance. Switch Knee",
+          "Lead Teep. Step back into opposite stance. Double Jab, Rear Body Kick", "Jab, Cross. Step forward into opposite stance. Lead Hook, Rear Low Kick", "Switch Body Kick. Step back into opposite stance. Rear Low Kick", "Lead Body Hook. Step forward into opposite stance. Rear Diagonal Elbow", "Double Jab. Step back into opposite stance. Cross, Rear Body Kick",
+          "Rear Low Kick. Step forward into opposite stance. Lead Horizontal Elbow", "Jab. Step back into opposite stance. Rear Push Kick", "Cross, Lead Hook. Step forward into opposite stance. Rear Body Kick", "Lead Teep. Step back into opposite stance. Rear Low Kick, Cross", "Jab, Cross. Step forward into opposite stance. Rear Knee, Lead Hook"
+        ]},
+        { name: "Round 4: Switch Stance - ATK - Move - ATK", chunkMode: "switch_atk_move_atk", combos: [
+          "Step forward into opposite stance, Jab, Cross. Step out, Lead Teep", "Step back into opposite stance, Rear Low Kick. Step off lead side, Rear Body Kick", "Step forward into opposite stance, Cross, Lead Hook. Step out, Rear Teep", "Step back into opposite stance, Lead Teep. Step in, Rear Knee", "Step forward into opposite stance, Lead Horizontal Elbow. Step out, Rear Push Kick",
+          "Step back into opposite stance, Rear Body Kick. Pivot off, Cross, Lead Hook", "Step forward into opposite stance, Double Jab. Step sideways, Rear Low Kick", "Step back into opposite stance, Switch Body Kick. Step out, Lead Teep", "Step forward into opposite stance, Rear Knee. Step out, Jab, Cross", "Step back into opposite stance, Rear Low Kick. Step in, Lead Horizontal Elbow",
+          "Step forward into opposite stance, Cross, Rear Body Kick. Step out, Lead Teep", "Step back into opposite stance, Lead Inside Leg Kick. Step sideways, Cross, Rear Low Kick", "Step forward into opposite stance, Lead Hook. Pivot off, Rear Knee", "Step back into opposite stance, Double Jab. Step out, Rear Body Kick", "Step forward into opposite stance, Rear Upward Elbow. Step out, Rear Teep",
+          "Step back into opposite stance, Rear Push Kick. Step in, Jab, Cross, Rear Low Kick", "Step forward into opposite stance, Jab, Rear Body Kick. Step out, Lead Teep", "Step back into opposite stance, Cross. Step off rear side, Switch Body Kick", "Step forward into opposite stance, Switch Knee. Step out, Rear Teep", "Step back into opposite stance, Rear Low Kick. Pivot off, Rear Head Kick",
+          "Step forward into opposite stance, Double Jab, Cross. Step out, Rear Low Kick", "Step back into opposite stance, Lead Teep. Step sideways, Rear Body Kick", "Step forward into opposite stance, Cross, Lead Hook. Step out, Lead Teep", "Step back into opposite stance, Rear Body Kick. Step in, Rear Knee", "Step forward into opposite stance, Lead Body Hook. Step out, Rear Low Kick"
+        ]},
+        { name: "Round 5: ATK - Switch Stance - Move - ATK", chunkMode: "atk_switch_move_atk", combos: [
+          "Jab, Cross. Step forward into opposite stance. Step out, Rear Body Kick", "Lead Teep. Step back into opposite stance. Step in, Cross, Lead Hook", "Rear Low Kick. Step forward into opposite stance. Step sideways, Rear Knee", "Double Jab. Step back into opposite stance. Step out, Lead Teep", "Cross, Lead Hook. Step forward into opposite stance. Pivot off, Rear Low Kick",
+          "Rear Body Kick. Step back into opposite stance. Step in, Lead Horizontal Elbow", "Jab. Step forward into opposite stance. Step out, Switch Body Kick", "Lead Inside Leg Kick. Step back into opposite stance. Step sideways, Rear Body Kick", "Rear Knee. Step forward into opposite stance. Step out, Lead Teep", "Double Jab. Step back into opposite stance. Step in, Rear Low Kick",
+          "Jab, Cross. Step forward into opposite stance. Step off lead side, Rear Knee", "Lead Teep. Step back into opposite stance. Step out, Rear Push Kick", "Cross. Step forward into opposite stance. Step out, Rear Body Kick", "Switch Body Kick. Step back into opposite stance. Step in, Jab, Cross", "Lead Hook. Step forward into opposite stance. Pivot off, Rear Low Kick",
+          "Rear Low Kick. Step back into opposite stance. Step sideways, Lead Teep", "Jab, Rear Body Kick. Step forward into opposite stance. Step out, Rear Teep", "Double Jab. Step back into opposite stance. Step in, Switch Knee", "Lead Horizontal Elbow. Step forward into opposite stance. Step out, Rear Low Kick", "Rear Teep. Step back into opposite stance. Step off rear side, Rear Body Kick",
+          "Jab, Cross. Step forward into opposite stance. Step out, Lead Teep", "Cross, Lead Hook. Step back into opposite stance. Step in, Rear Knee", "Lead Body Hook. Step forward into opposite stance. Step sideways, Rear Low Kick", "Double Jab. Step back into opposite stance. Step out, Rear Head Kick", "Rear Low Kick. Step forward into opposite stance. Step out, Lead Teep"
+        ]},
+        { name: "Round 6: ATK - DEF - Switch Stance - ATK", chunkMode: "atk_def_switch_atk", combos: [
+          "Jab, Cross. Check lead leg. Step forward into opposite stance, Rear Body Kick", "Lead Teep. Lean back. Step back into opposite stance, Rear Low Kick", "Double Jab. Check rear leg. Step forward into opposite stance, Cross, Lead Hook", "Rear Low Kick. High guard block. Step back into opposite stance, Lead Teep", "Cross, Lead Hook. Parry lead. Step forward into opposite stance, Rear Knee",
+          "Rear Body Kick. Check lead leg. Step back into opposite stance, Switch Body Kick", "Jab. Lean back. Step forward into opposite stance, Lead Horizontal Elbow, Rear Knee", "Lead Inside Leg Kick. Check rear leg. Step back into opposite stance, Rear Push Kick", "Double Jab. High guard block. Step forward into opposite stance, Rear Body Kick", "Jab, Cross. Parry rear. Step back into opposite stance, Rear Low Kick",
+          "Rear Knee. Check lead leg. Step forward into opposite stance, Lead Hook, Rear Low Kick", "Lead Teep. Lean back. Step back into opposite stance, Double Jab, Rear Body Kick", "Cross. Check rear leg. Step forward into opposite stance, Switch Knee", "Switch Body Kick. High guard block. Step back into opposite stance, Lead Teep", "Jab, Rear Low Kick. Parry lead. Step forward into opposite stance, Cross, Rear Body Kick",
+          "Double Jab. Lean back. Step back into opposite stance, Rear Head Kick", "Lead Horizontal Elbow. Check lead leg. Step forward into opposite stance, Rear Knee", "Rear Low Kick. Check rear leg. Step back into opposite stance, Cross, Lead Hook", "Jab, Cross. High guard block. Step forward into opposite stance, Rear Upward Elbow", "Lead Teep. Parry rear. Step back into opposite stance, Rear Low Kick",
+          "Cross, Lead Hook. Check lead leg. Step forward into opposite stance, Rear Body Kick", "Rear Body Kick. Lean back. Step back into opposite stance, Lead Teep", "Double Jab. Check rear leg. Step forward into opposite stance, Rear Knee", "Jab. High guard block. Step back into opposite stance, Switch Body Kick", "Lead Body Hook. Parry lead. Step forward into opposite stance, Cross, Rear Low Kick"
+        ]}
+      ],
+      japanese_kickboxing: [
+        { name: "Round 1: ATK - Switch Stance", chunkMode: null, combos: [
+          "Jab, Cross. Step forward into opposite stance", "Lead Inside Calf Kick. Step back into opposite stance", "Double Jab. Step forward into opposite stance", "Rear Calf Kick. Step back into opposite stance", "Cross, Lead Liver Hook. Step forward into opposite stance",
+          "Lead Teep. Step back into opposite stance", "Jab, Lead Liver Hook. Step forward into opposite stance", "Rear Body Kick. Step back into opposite stance", "Double Jab, Rear Calf Kick. Step forward into opposite stance", "Switch Body Kick. Step back into opposite stance",
+          "Jab, Cross, Lead Liver Hook. Step forward into opposite stance", "Lead Calf Kick. Step back into opposite stance", "Lead Hook, Rear Low Kick. Step forward into opposite stance", "Rear High Kick. Step back into opposite stance", "Cross, Rear Calf Kick. Step forward into opposite stance",
+          "Double Jab, Lead Teep. Step back into opposite stance", "Lead Uppercut, Cross. Step forward into opposite stance", "Spinning Back Kick. Step back into opposite stance", "Jab, Cross, Rear Body Kick. Step forward into opposite stance", "Lead Inside Low Kick. Step back into opposite stance",
+          "Lead Body Hook, Lead Head Hook. Step forward into opposite stance", "Rear Calf Kick, Cross. Step back into opposite stance", "Triple Jab. Step forward into opposite stance", "Switch Low Kick. Step back into opposite stance", "Jab, Rear Uppercut. Step forward into opposite stance"
+        ]},
+        { name: "Round 2: Switch Stance - ATK", chunkMode: null, combos: [
+          "Step forward into opposite stance, Lead Liver Hook, Rear Low Kick", "Step back into opposite stance, Rear Calf Kick", "Step forward into opposite stance, Cross, Lead Hook, Rear Calf Kick", "Step back into opposite stance, Lead Teep", "Step forward into opposite stance, Jumping Switch Knee",
+          "Step back into opposite stance, Rear Body Kick", "Step forward into opposite stance, Jab, Cross, Rear Low Kick", "Step back into opposite stance, Lead Inside Calf Kick, Cross", "Step forward into opposite stance, Rear Uppercut, Lead Hook", "Step back into opposite stance, Spinning Back Kick",
+          "Step forward into opposite stance, Double Jab, Lead Liver Hook", "Step back into opposite stance, Rear Head Kick", "Step forward into opposite stance, Cross, Switch Body Kick", "Step back into opposite stance, Jab, Rear Calf Kick", "Step forward into opposite stance, Lead Hook, Cross, Rear Low Kick",
+          "Step back into opposite stance, Switch Low Kick", "Step forward into opposite stance, Triple Jab, Rear Calf Kick", "Step back into opposite stance, Rear Push Kick", "Step forward into opposite stance, Lead Body Hook, Lead Head Hook", "Step back into opposite stance, Double Jab, Lead Teep",
+          "Step forward into opposite stance, Overhand Rear, Lead Hook", "Step back into opposite stance, Check Lead Hook, Rear Calf Kick", "Step forward into opposite stance, Cross, Lead Liver Hook", "Step back into opposite stance, Rear Body Kick, Lead Teep", "Step forward into opposite stance, Jab, Lead Uppercut, Rear Low Kick"
+        ]},
+        { name: "Round 3: ATK - Switch Stance - ATK", chunkMode: "atk_switch_atk", combos: [
+          "Jab, Cross. Step forward into opposite stance. Rear Calf Kick", "Lead Teep. Step back into opposite stance. Rear Body Kick", "Lead Inside Calf Kick. Step forward into opposite stance. Cross, Lead Liver Hook", "Double Jab. Step back into opposite stance. Rear Calf Kick", "Cross, Lead Hook. Step forward into opposite stance. Rear Low Kick",
+          "Rear Body Kick. Step back into opposite stance. Lead Teep", "Jab. Step forward into opposite stance. Lead Liver Hook, Rear Low Kick", "Rear Calf Kick. Step back into opposite stance. Switch Body Kick", "Double Jab. Step forward into opposite stance. Jumping Switch Knee", "Lead Inside Low Kick. Step back into opposite stance. Rear Head Kick",
+          "Jab, Cross. Step forward into opposite stance. Lead Body Hook, Lead Head Hook", "Lead Teep. Step back into opposite stance. Spinning Back Kick", "Lead Liver Hook. Step forward into opposite stance. Cross, Rear Calf Kick", "Rear Calf Kick. Step back into opposite stance. Double Jab, Rear Body Kick", "Cross. Step forward into opposite stance. Rear Uppercut, Lead Hook",
+          "Switch Body Kick. Step back into opposite stance. Rear Calf Kick", "Jab, Cross. Step forward into opposite stance. Overhand Rear", "Double Jab. Step back into opposite stance. Lead Teep", "Lead Hook. Step forward into opposite stance. Rear Calf Kick", "Rear Body Kick. Step back into opposite stance. Cross, Lead Liver Hook",
+          "Jab. Step forward into opposite stance. Lead Uppercut, Cross, Rear Low Kick", "Lead Teep. Step back into opposite stance. Rear Calf Kick, Cross", "Cross, Lead Liver Hook. Step forward into opposite stance. Rear Low Kick", "Double Jab. Step back into opposite stance. Switch Body Kick", "Jab, Cross. Step forward into opposite stance. Lead Hook, Rear Calf Kick"
+        ]},
+        { name: "Round 4: Switch Stance - ATK - Move - ATK", chunkMode: "switch_atk_move_atk", combos: [
+          "Step forward into opposite stance, Jab, Cross. Step out, Rear Calf Kick", "Step back into opposite stance, Rear Calf Kick. Step off lead side, Lead Liver Hook", "Step forward into opposite stance, Lead Liver Hook. Step out, Rear Low Kick", "Step back into opposite stance, Lead Teep. Step in, Cross, Rear Calf Kick", "Step forward into opposite stance, Double Jab. Step sideways, Rear Body Kick",
+          "Step back into opposite stance, Rear Body Kick. Pivot off, Cross, Lead Hook", "Step forward into opposite stance, Cross, Lead Hook. Step out, Lead Teep", "Step back into opposite stance, Lead Inside Calf Kick. Step out, Rear Low Kick", "Step forward into opposite stance, Jumping Switch Knee. Step out, Lead Teep", "Step back into opposite stance, Switch Body Kick. Step in, Jab, Cross",
+          "Step forward into opposite stance, Rear Uppercut, Lead Hook. Step out, Rear Calf Kick", "Step back into opposite stance, Rear Calf Kick. Step sideways, Double Jab", "Step forward into opposite stance, Jab, Lead Liver Hook. Pivot off, Rear Low Kick", "Step back into opposite stance, Lead Teep. Step out, Rear Head Kick", "Step forward into opposite stance, Cross, Lead Liver Hook. Step out, Rear Low Kick",
+          "Step back into opposite stance, Rear Push Kick. Step in, Lead Hook, Rear Calf Kick", "Step forward into opposite stance, Triple Jab. Step out, Rear Calf Kick", "Step back into opposite stance, Spinning Back Kick. Step out, Lead Teep", "Step forward into opposite stance, Overhand Rear. Step off lead side, Lead Hook", "Step back into opposite stance, Switch Low Kick. Pivot off, Cross",
+          "Step forward into opposite stance, Lead Body Hook. Step out, Rear Calf Kick", "Step back into opposite stance, Double Jab. Step sideways, Rear Body Kick", "Step forward into opposite stance, Jab, Cross. Step out, Lead Teep", "Step back into opposite stance, Rear Calf Kick. Step in, Lead Liver Hook", "Step forward into opposite stance, Cross, Rear Body Kick. Step out, Lead Teep"
+        ]},
+        { name: "Round 5: ATK - Switch Stance - Move - ATK", chunkMode: "atk_switch_move_atk", combos: [
+          "Jab, Cross. Step forward into opposite stance. Step out, Rear Calf Kick", "Lead Teep. Step back into opposite stance. Step in, Lead Liver Hook, Rear Low Kick", "Lead Inside Calf Kick. Step forward into opposite stance. Step sideways, Cross, Lead Hook", "Double Jab. Step back into opposite stance. Step out, Rear Body Kick", "Cross, Lead Liver Hook. Step forward into opposite stance. Pivot off, Rear Calf Kick",
+          "Rear Body Kick. Step back into opposite stance. Step in, Jab, Cross", "Jab. Step forward into opposite stance. Step out, Switch Body Kick", "Rear Calf Kick. Step back into opposite stance. Step sideways, Lead Teep", "Double Jab. Step forward into opposite stance. Step out, Lead Liver Hook", "Lead Teep. Step back into opposite stance. Step in, Rear Calf Kick",
+          "Jab, Cross. Step forward into opposite stance. Step off lead side, Rear Body Kick", "Switch Body Kick. Step back into opposite stance. Step out, Lead Teep", "Lead Liver Hook. Step forward into opposite stance. Step out, Rear Low Kick", "Rear Calf Kick. Step back into opposite stance. Step in, Overhand Rear", "Cross. Step forward into opposite stance. Pivot off, Rear Calf Kick",
+          "Double Jab. Step back into opposite stance. Step sideways, Rear Head Kick", "Jab, Lead Uppercut. Step forward into opposite stance. Step out, Rear Low Kick", "Lead Teep. Step back into opposite stance. Step in, Jumping Switch Knee", "Lead Hook. Step forward into opposite stance. Step out, Rear Calf Kick", "Rear Body Kick. Step back into opposite stance. Step off rear side, Cross",
+          "Jab, Cross. Step forward into opposite stance. Step out, Lead Teep", "Cross, Lead Hook. Step back into opposite stance. Step in, Rear Calf Kick", "Lead Body Hook. Step forward into opposite stance. Step sideways, Rear Low Kick", "Double Jab. Step back into opposite stance. Step out, Spinning Back Kick", "Rear Calf Kick. Step forward into opposite stance. Step out, Lead Teep"
+        ]},
+        { name: "Round 6: ATK - DEF - Switch Stance - ATK", chunkMode: "atk_def_switch_atk", combos: [
+          "Jab, Cross. Check lead leg. Step forward into opposite stance, Rear Calf Kick", "Lead Teep. Lean back. Step back into opposite stance, Rear Body Kick", "Double Jab. Slip lead. Step forward into opposite stance, Lead Liver Hook, Rear Low Kick", "Rear Calf Kick. Check rear leg. Step back into opposite stance, Cross, Lead Hook", "Cross, Lead Liver Hook. High guard block. Step forward into opposite stance, Rear Low Kick",
+          "Rear Body Kick. Check lead leg. Step back into opposite stance, Switch Body Kick", "Jab. Slip rear. Step forward into opposite stance, Cross, Rear Calf Kick", "Lead Inside Calf Kick. Pull back. Step back into opposite stance, Rear Head Kick", "Double Jab. High guard block. Step forward into opposite stance, Jumping Switch Knee", "Jab, Cross. Parry lead. Step back into opposite stance, Lead Teep",
+          "Lead Liver Hook. Check lead leg. Step forward into opposite stance, Rear Calf Kick", "Lead Teep. Lean back. Step back into opposite stance, Double Jab, Rear Low Kick", "Cross. Slip lead. Step forward into opposite stance, Lead Hook, Rear Body Kick", "Switch Body Kick. High guard block. Step back into opposite stance, Rear Calf Kick", "Jab, Rear Calf Kick. Check rear leg. Step forward into opposite stance, Cross, Lead Liver Hook",
+          "Double Jab. Pull back. Step back into opposite stance, Spinning Back Kick", "Lead Hook. High guard block. Step forward into opposite stance, Rear Uppercut, Rear Low Kick", "Rear Body Kick. Check lead leg. Step back into opposite stance, Lead Teep", "Jab, Cross. Parry rear. Step forward into opposite stance, Lead Body Hook, Rear Calf Kick", "Lead Teep. Lean back. Step back into opposite stance, Rear Low Kick",
+          "Cross, Lead Hook. Check rear leg. Step forward into opposite stance, Rear Calf Kick", "Rear Calf Kick. Slip lead. Step back into opposite stance, Cross, Lead Hook", "Double Jab. High guard block. Step forward into opposite stance, Switch Body Kick", "Jab. Check lead leg. Step back into opposite stance, Rear Body Kick", "Lead Liver Hook. Roll lead. Step forward into opposite stance, Rear Calf Kick"
+        ]}
+      ]
+    };
+
+    // ==========================================
+    // YUKI YOZA (OPTION 7, JAPANESE KB)
     // ==========================================
     const YUKI_YOZA_COMBOS = [
-      "Lead Hook, Body Hook, Lead Uppercut, Lead Hook, Low Kick",
+      "Hook, Body Hook, Lead Uppercut, Hook, Low Kick",
       "Low Kick, Triple Lead Kick, Lead Knee",
-      "Step back into Southpaw, Fake Rear Kick stepping into Orthodox, Lead Uppercut, Lead Uppercut, Body Hook, Rear Uppercut, Switch into Southpaw, Rear Knee",
-      "Calf Kick, Lead Uppercut, Lead Hook, Rear High Kick",
-      "Jab to the body, Jab, Lead Hook, Low Kick",
+      "Step back into southpaw, fake rear kick stepping into orthodox, Lead Uppercut, Lead Uppercut, Body Hook, Rear Uppercut, switch into southpaw, Rear Knee",
+      "Calf Kick, Lead Uppercut, Hook, Rear High Kick",
+      "Jab body, Jab, Hook, Low Kick",
       "Body Hook, Lead Uppercut, Low Kick, Lead Kick",
       "Lead Uppercut, Body Hook, Low Kick, Lead Kick",
       "Cross, Lead Uppercut, Calf Kick, Lead Uppercut",
       "Cross, Lead Uppercut, Calf Kick, Lead Uppercut, Cross, Body Hook, Rear Low Kick",
-      "Lead Kick, Body Hook, Lead Hook, Flying Knee",
-      "Step back into Southpaw, Low Kick, Step forward into Orthodox, Lead Hook, Lead Hook, Lead Uppercut, Low Kick, Lead Hook, Low Kick",
-      "Jab, Low Kick, Cross, Five Lead Uppercuts, Lead Kick",
-      "Jab, Lead Kick, Lead Hook, Lead Hook, Cross, Body Cross, Low Kick",
-      "From Southpaw. Jab, Rear Low Kick, Yoza Kick, Step Through Knee",
-      "Cross, Lead Hook, Cross, Low Kick, Body Hook, Low Kick",
-      "Double Jab, Lead Uppercut, Cross, Cross to the body, Body Hook, Cross to the body, Body Hook, Low Kick",
-      "Lead Hook, Cross, Rear Knee, Body Cross, Body Hook, Low Kick",
+      "Lead Kick, Body Hook, Hook, Flying Knee",
+      "Step back into southpaw, Low Kick, step forward into orthodox, Hook, Hook, Lead Uppercut, Low Kick, Hook, Low Kick",
+      "Jab, Low Kick, Cross, 5 Lead Uppercuts, Lead Kick",
+      "Jab, Lead Kick, Hook, Hook, Cross, Body Cross, Low Kick",
+      "From southpaw, Jab, Rear Low Kick, Yoza Kick, step through knee",
+      "Cross, Hook, Cross, Low Kick, Body Hook, Low Kick",
+      "Double Jab, Lead Uppercut, Cross, Body Cross, Body Hook, Body Cross, Body Hook, Low Kick",
+      "Hook, Cross, Rear Knee, Body Cross, Body Hook, Low Kick",
       "Double Lead Uppercut, Body Hook, Lead Uppercut, Low Kick",
       "Rear Uppercut, Low Kick, Lead Kick, Spinning Back Kick",
-      "Low Kick, Lead Kick, Lead Hook, Cross, Lead Uppercut, Lead Uppercut, Lead Knee, Lead Kick",
-      "Uppercut, Lead Hook, Body Hook, Calf Kick, Uppercut",
+      "Low Kick, Lead Kick, Hook, Cross, Lead Uppercut, Lead Uppercut, Lead Knee, Lead Kick",
+      "Uppercut, Hook, Body Hook, Calf Kick, Uppercut",
       "Calf Kick, Uppercut, Cross, Body Hook, Calf Kick, Uppercut",
-      "Cross, Lead Hook, Calf Kick, Uppercut",
-      "Cross, Lead Hook, Body Hook, Calf Kick, Uppercut",
-      "Low Kick, Lead Hook, Rear Uppercut, Body Hook, Calf Kick, Uppercut",
+      "Cross, Hook, Calf Kick, Uppercut",
+      "Cross, Hook, Body Hook, Calf Kick, Uppercut",
+      "Low Kick, Hook, Rear Uppercut, Body Hook, Calf Kick, Uppercut"
     ];
 
     // ==========================================
-    // APP STATE
+    // MIKAZUKI GERI (OPTION 8, JAPANESE KB)
+    // ==========================================
+    const MIKAZUKI_GERI_COMBOS = [
+      "Jab, Cross, Mikazuki Geri, Cross, Lead Hook, Low Kick",
+      "Double Jab, Rear Mikazuki Geri, Jab, Cross",
+      "Mikazuki Geri, Jab, Cross, Rear High Kick",
+      "Mikazuki Geri, Cross, Lead Hook, Low Kick, Spinning Back Kick",
+      "Jab, Rear Low Kick, Body Hook, Rear Mikazuki Geri",
+      "Jab, Cross, Mikazuki Geri, Cross, Lead Hook",
+      "Jab, Lead Mikazuki Geri, Cross, Lead Liver Hook",
+      "Feint Jab, Rear Mikazuki Geri, Overhand Rear, Lead Hook",
+      "Lead Inside Calf Kick, Jab, Cross, Rear Mikazuki Geri",
+      "Mikazuki Geri, Lead Hook, Cross, Rear Calf Kick",
+      "Jab, Cross, Lead Hook, Rear Mikazuki Geri, Rear High Kick",
+      "Step Back, Lead Mikazuki Geri, Switch Knee, Cross",
+      "Cross, Lead Hook, Rear Mikazuki Geri, Rear Low Kick",
+      "Double Jab, Rear Mikazuki Geri, Lead Hook, Spinning Backfist",
+      "Lead Teep, Mikazuki Geri, Cross, Body Hook, Low Kick"
+    ];
+
+    // ==========================================
+    // PRESSURE FIGHTING (OPTION 9, DUTCH KB)
+    // ==========================================
+    const DUTCH_PRESSURE_COMBOS = [
+      "Jab, Cross, Hook, Low Kick, Hook, Low Kick",
+      "Jab, Cross, Hook, Low Kick, Hook, Rear Body Hook, Body Hook, Low Kick",
+      "Jab, Cross, Hook, Low Kick, Body Hook, Hook, Rear Head Kick",
+      "Lead Kick, Cross, Hook, Low Kick",
+      "Jab, Rear Body Hook, Body Hook, Low Kick",
+      "Jab, Cross, Hook, Rear Knee",
+      "Jab, Cross, Hook, Cross, Lead Knee",
+      "Jab, Low Kick, Jab, Cross, Lead Knee",
+      "Jab, Cross, Lead Low Kick, Hook, Rear Knee",
+      "Double Jab, Rear Teep, Cross, Hook, Low Kick",
+      "Jab, Cross, Hook, Rear Knee, Hook, Low Kick",
+      "Jab, Low Kick, Jab, Cross, Hook, Body Hook, Low Kick",
+      "Jab, Cross, Hook, Body Hook, Low Kick",
+      "Jab, Rear Hook, Low Kick",
+      "Jab, Cross, Hook, Lead Low Kick",
+      "Jab, Cross, Jab, Lead Kick",
+      "Jab, Hook, Low Kick, Cross, Lead Kick",
+      "Jab, Cross, Lead Low Kick, Hook, Low Kick",
+      "Jab, Cross, Body Hook, Hook",
+      "Jab, Rear Body Hook, Body Hook",
+      "Jab, Rear Body Hook, Body Hook, Hook",
+      "Jab, Hook, Cross",
+      "Jab, Body Cross, Hook",
+      "Jab, Body Hook, Hook, Cross",
+      "Jab, Cross, Hook, Cross"
+    ];
+
+    // ==========================================
+    // STATE
     // ==========================================
     const state = {
       style: "boxing",
       structure: "1",
-      customRoundTypes: [
-        "step_in",
-        "step_out",
-        "sideways",
-        "def_atk",
-        "atk_def",
-        "feint_atk",
-      ],
       roundSeconds: 180,
       pace: 0.75,
       soundEnabled: true,
-      running: false,
-      paused: false,
-      phase: "idle", // "prep" | "round" | "rest"
-      roundIndex: 0,
+      customRoundTypes: ["r1", "r2", "r3", "r4", "r5", "r6"],
       rounds: [],
-      remaining: 0,
-      lastTickTime: 0,
-      comboCooldown: 0,
-      comboNum: 0,
-      lastCombo: null,
-      poolIndex: 0,
-      tenSecWarned: false,
+      phase: "idle", // idle | prep | round | break | done
+      roundIndex: 0,
+      secondsLeft: 0,
+      paused: false,
       isSpeaking: false,
-      speechSessionId: 0,
-      rafId: null,
+      nextCalloutAt: 0,
+      lastCombo: "",
+      wakeLock: null,
+      timerInterval: null,
+      sessionToken: 0,
+      chunkTimers: []
     };
-
-    let audioCtx = null;
-    let wakeLock = null;
-    let activeUtterance = null;
-    let speechWatchdogId = null;
-    let chunkTimerId = null;
 
     // ==========================================
     // DOM ELEMENTS
     // ==========================================
-    const setupView = document.getElementById("setupView");
-    const workoutView = document.getElementById("workoutView");
-    const completeView = document.getElementById("completeView");
+    const setupScreen = document.getElementById("setupScreen");
+    const workoutScreen = document.getElementById("workoutScreen");
     const toggleSoundBtn = document.getElementById("toggleSoundBtn");
-    const soundDot = document.getElementById("soundDot");
-    const soundLabel = document.getElementById("soundLabel");
-    const startBtn = document.getElementById("startBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const pauseBtnText = document.getElementById("pauseBtnText");
-    const skipBtn = document.getElementById("skipBtn");
-    const endBtn = document.getElementById("endBtn");
-    const doneBtn = document.getElementById("doneBtn");
-    const kickDefStructureBtn = document.getElementById("kickDefStructureBtn");
+    const kickDefenseStructureBtn = document.getElementById("kickDefenseStructureBtn");
     const stanceSwitchStructureBtn = document.getElementById("stanceSwitchStructureBtn");
     const stanceSwitchSubtitle = document.getElementById("stanceSwitchSubtitle");
     const yukiYozaStructureBtn = document.getElementById("yukiYozaStructureBtn");
+    const mikazukiGeriStructureBtn = document.getElementById("mikazukiGeriStructureBtn");
+    const dutchPressureStructureBtn = document.getElementById("dutchPressureStructureBtn");
     const customBuilder = document.getElementById("customBuilder");
-    const customRoundSelects = document.getElementById("customRoundSelects");
-    const roundPills = document.getElementById("roundPills");
-    const roundNameEl = document.getElementById("roundName");
+    const customRoundsContainer = document.getElementById("customRoundsContainer");
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const skipBtn = document.getElementById("skipBtn");
+    const endBtn = document.getElementById("endBtn");
     const phaseBadge = document.getElementById("phaseBadge");
+    const roundTitle = document.getElementById("roundTitle");
+    const roundSub = document.getElementById("roundSub");
     const timerDisplay = document.getElementById("timerDisplay");
-    const timerSublabel = document.getElementById("timerSublabel");
-    const comboCounter = document.getElementById("comboCounter");
-    const poolTag = document.getElementById("poolTag");
-    const comboText = document.getElementById("comboText");
-    const completeSummary = document.getElementById("completeSummary");
+    const progressBar = document.getElementById("progressBar");
+    const comboDisplay = document.getElementById("comboDisplay");
+    const calloutCard = document.getElementById("calloutCard");
 
     // ==========================================
-    // CUSTOM ROUND OPTIONS & BUILDER
+    // AUDIO & SPEECH (iOS SAFARI/CHROME HARDENED)
     // ==========================================
-    const BASE_ROUND_TYPE_OPTIONS = [
-      { id: "step_in", label: "Step In - ATK" },
-      { id: "step_out", label: "Step Out - ATK" },
-      { id: "sideways", label: "Step Sideways / Off - ATK" },
-      { id: "atk_move_atk", label: "ATK - MOVE - ATK" },
-      { id: "move_atk_move_atk", label: "MOVE - ATK - MOVE - ATK" },
-      { id: "full_seq", label: "ATK - DEF - ATK - MOVE - ATK" },
-      { id: "def_atk", label: "DEF - ATK" },
-      { id: "atk_def", label: "ATK - DEF" },
-      { id: "alternating", label: "Alternating (Movement & Defense)" },
-      { id: "feint_atk", label: "Feint / Fake - ATK" },
-      { id: "atk_feint_atk", label: "ATK - Feint / Fake - ATK" },
-      { id: "feint_atk_move_atk", label: "Feint / Fake - ATK - MOVE - ATK" },
+    let audioCtx = null;
+    let activeUtterance = null;
+    let speechWatchdog = null;
+
+    function getAudioContext() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx || audioCtx.state === "closed") {
+        audioCtx = new AudioContextClass();
+      }
+      return audioCtx;
+    }
+
+    function unlockAudio() {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (ctx) {
+          if (ctx.state === "suspended" || ctx.state === "interrupted") {
+            ctx.resume().catch(() => {});
+          }
+          const buffer = ctx.createBuffer(1, 1, 22050);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.start(0);
+        }
+      } catch (e) {}
+
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.resume();
+        }
+      } catch (e) {}
+    }
+
+    function clearSpeechTimers() {
+      state.chunkTimers.forEach((id) => clearTimeout(id));
+      state.chunkTimers = [];
+      if (speechWatchdog) {
+        clearTimeout(speechWatchdog);
+        speechWatchdog = null;
+      }
+    }
+
+    function stopSpeech() {
+      state.sessionToken++;
+      clearSpeechTimers();
+      state.isSpeaking = false;
+      activeUtterance = null;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
+    }
+
+    function getPreferredEnglishVoice() {
+      try {
+        if (!("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find((v) => v.lang && v.lang.startsWith("en-US") && v.localService) ||
+          voices.find((v) => v.lang && v.lang.startsWith("en") && v.localService) ||
+          voices.find((v) => v.lang && v.lang.startsWith("en")) ||
+          null
+        );
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playBell(rings = 1) {
+      if (!state.soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        if (ctx.state === "suspended" || ctx.state === "interrupted") {
+          ctx.resume().catch(() => {});
+        }
+        for (let r = 0; r < rings; r++) {
+          const start = ctx.currentTime + r * 0.42;
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = "triangle";
+          osc2.type = "sine";
+          osc1.frequency.setValueAtTime(880, start);
+          osc2.frequency.setValueAtTime(1760, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.35, start + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 1.1);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(ctx.destination);
+          osc1.start(start);
+          osc2.start(start);
+          osc1.stop(start + 1.15);
+          osc2.stop(start + 1.15);
+        }
+      } catch (e) {}
+    }
+
+    function speakText(text, onDone = null) {
+      if (!state.soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      const token = state.sessionToken;
+      state.isSpeaking = true;
+      if (speechWatchdog) clearTimeout(speechWatchdog);
+
+      const finish = () => {
+        if (token !== state.sessionToken) return;
+        if (speechWatchdog) {
+          clearTimeout(speechWatchdog);
+          speechWatchdog = null;
+        }
+        state.isSpeaking = false;
+        activeUtterance = null;
+        if (onDone) onDone();
+      };
+
+      try {
+        window.speechSynthesis.resume();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = "en-US";
+        utt.volume = 1.0;
+        utt.rate = 1.02;
+        const voice = getPreferredEnglishVoice();
+        if (voice) utt.voice = voice;
+        utt.onend = finish;
+        utt.onerror = finish;
+        activeUtterance = utt;
+        window.speechSynthesis.speak(utt);
+        const estMs = Math.max(2000, text.split(/\s+/).length * 480 + 1800);
+        speechWatchdog = setTimeout(finish, estMs);
+      } catch (e) {
+        finish();
+      }
+    }
+
+    function speakChunks(chunks, onDone = null) {
+      if (!chunks || !chunks.length) {
+        if (onDone) onDone();
+        return;
+      }
+      if (!state.soundEnabled || !("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      const token = state.sessionToken;
+      state.isSpeaking = true;
+      let idx = 0;
+
+      const speakNext = () => {
+        if (token !== state.sessionToken) return;
+        if (idx >= chunks.length) {
+          state.isSpeaking = false;
+          activeUtterance = null;
+          if (onDone) onDone();
+          return;
+        }
+        const chunkText = chunks[idx++];
+        if (speechWatchdog) clearTimeout(speechWatchdog);
+
+        const advance = () => {
+          if (token !== state.sessionToken) return;
+          if (speechWatchdog) {
+            clearTimeout(speechWatchdog);
+            speechWatchdog = null;
+          }
+          if (idx < chunks.length) {
+            const t = setTimeout(speakNext, CHUNK_PAUSE_MS);
+            state.chunkTimers.push(t);
+          } else {
+            state.isSpeaking = false;
+            activeUtterance = null;
+            if (onDone) onDone();
+          }
+        };
+
+        try {
+          window.speechSynthesis.resume();
+          const utt = new SpeechSynthesisUtterance(chunkText);
+          utt.lang = "en-US";
+          utt.volume = 1.0;
+          utt.rate = 1.02;
+          const voice = getPreferredEnglishVoice();
+          if (voice) utt.voice = voice;
+          utt.onend = advance;
+          utt.onerror = advance;
+          activeUtterance = utt;
+          window.speechSynthesis.speak(utt);
+          const estMs = Math.max(1800, chunkText.split(/\s+/).length * 480 + 1600);
+          speechWatchdog = setTimeout(advance, estMs);
+        } catch (e) {
+          advance();
+        }
+      };
+
+      speakNext();
+    }
+
+    // Recover audio when switching back to the tab (iOS speaker <-> AirPods fix)
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.phase !== "idle") {
+        unlockAudio();
+      }
+    });
+
+    // ==========================================
+    // WAKE LOCK
+    // ==========================================
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          state.wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+
+    function releaseWakeLock() {
+      try {
+        if (state.wakeLock) {
+          state.wakeLock.release();
+          state.wakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    // ==========================================
+    // CHUNKING & PACING HELPERS
+    // ==========================================
+    function getComboChunks(combo, roundObj) {
+      const mode = roundObj?.chunkMode;
+      const parts = combo.split(/\.\s+/).map((p) => p.trim()).filter(Boolean);
+      if (!mode || parts.length < 2) return [combo];
+
+      if (mode === "atk_move_atk" && parts.length >= 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      if (mode === "move_atk_move_atk" && parts.length >= 2) {
+        return [parts[0], parts.slice(1).join(". ")];
+      }
+      if (mode === "full_seq" && parts.length >= 5) {
+        // [ATK] | [DEF. ATK] | [MOVE. ATK]
+        return [parts[0], `${parts[1]}. ${parts[2]}.`, parts.slice(3).join(". ")];
+      }
+      if (mode === "atk_feint_atk" && parts.length >= 3) {
+        // [ATK] | [Feint/Fake. ATK]
+        return [parts[0], parts.slice(1).join(". ")];
+      }
+      if (mode === "feint_atk_move_atk" && parts.length >= 2) {
+        return [parts[0], parts.slice(1).join(". ")];
+      }
+      if (mode === "def_kick_atk_move_atk" && parts.length >= 2) {
+        return [parts[0], parts.slice(1).join(". ")];
+      }
+      if (mode === "atk_switch_atk" && parts.length >= 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      if (mode === "switch_atk_move_atk" && parts.length >= 2) {
+        return [parts[0], parts.slice(1).join(". ")];
+      }
+      if (mode === "atk_switch_move_atk" && parts.length >= 3) {
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      if (mode === "atk_def_switch_atk" && parts.length >= 3) {
+        // [ATK. DEF.] | [Switch stance. ATK.]
+        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
+      }
+      return [combo];
+    }
+
+    function estimateExecutionTime(combo) {
+      const words = combo.split(/\s+/).length;
+      const base = Math.max(1.8, words * 0.42);
+      return base * state.pace;
+    }
+
+    function randomFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    // ==========================================
+    // ROUND BUILDERS
+    // ==========================================
+    function getStyleAttacks(discipline) {
+      if (discipline === "muay_thai") {
+        return ["Jab", "Jab, Cross", "Double Jab", "Lead Teep", "Rear Low Kick", "Rear Body Kick", "Cross, Lead Hook"];
+      }
+      if (discipline === "japanese_kickboxing") {
+        return ["Jab", "Jab, Cross", "Double Jab", "Lead Inside Calf Kick", "Rear Calf Kick", "Lead Teep", "Cross, Lead Liver Hook"];
+      }
+      return ["Jab", "Jab, Cross", "Double Jab", "Lead Hook, Cross", "Rear Low Kick", "Switch Low Kick", "Jab, Cross, Lead Hook"];
+    }
+
+    const MOVE_CUES = [
+      "Step in", "Step out", "Side step left", "Side step right", "Pivot left", "Pivot right"
     ];
 
-    const KICK_DEF_ROUND_TYPE_OPTIONS = [
-      { id: "kick_check_atk", label: "Check - ATK" },
-      { id: "kick_evade_atk", label: "Evade - ATK" },
-      { id: "kick_catch_block_atk", label: "Catch / Dutch Block - ATK" },
-      { id: "atk_defend_kick_atk", label: "ATK - Defend Kick - ATK" },
-      { id: "move_defend_kick_atk", label: "Move - Defend Kick - ATK" },
-      { id: "defend_kick_atk_move_atk", label: "Defend Kick - ATK - Move - ATK" },
-    ];
+    function createKickDefenseRound(discipline, type, roundNum) {
+      const kd = KICK_DEFENSE_COMBOS[discipline] || KICK_DEFENSE_COMBOS.muay_thai;
+      const allDef = [...kd.check, ...kd.evade, ...kd.blockOrCatch];
+      const blockLabel = discipline === "muay_thai" ? "Catch Body Kick - ATK" : "Dutch Block Body Kick - ATK";
 
-    const STANCE_SWITCH_ROUND_TYPE_OPTIONS = [
-      { id: "stance_atk_switch", label: "ATK - Switch Stance" },
-      { id: "stance_switch_atk", label: "Switch Stance - ATK" },
-      { id: "stance_atk_switch_atk", label: "ATK - Switch Stance - ATK" },
-      { id: "stance_switch_atk_move_atk", label: "Switch Stance - ATK - Move - ATK" },
-      { id: "stance_atk_switch_move_atk", label: "ATK - Switch Stance - Move - ATK" },
-      { id: "stance_atk_def_switch_atk", label: "ATK - DEF - Switch Stance - ATK" },
-    ];
+      if (type === "kd_check") return { name: `Round ${roundNum}: Check - ATK`, chunkMode: null, combos: kd.check };
+      if (type === "kd_evade") return { name: `Round ${roundNum}: Evade - ATK`, chunkMode: null, combos: kd.evade };
+      if (type === "kd_block") return { name: `Round ${roundNum}: ${blockLabel}`, chunkMode: null, combos: kd.blockOrCatch };
+      if (type === "kd_atk_def_atk") {
+        return {
+          name: `Round ${roundNum}: ATK - Defend Kick - ATK`,
+          chunkMode: null,
+          getCombo: () => `${randomFrom(getStyleAttacks(discipline))}. ${randomFrom(allDef)}`
+        };
+      }
+      if (type === "kd_move_def_atk") {
+        return {
+          name: `Round ${roundNum}: Move - Defend Kick - ATK`,
+          chunkMode: null,
+          getCombo: () => `${randomFrom(MOVE_CUES)}. ${randomFrom(allDef)}`
+        };
+      }
+      const moveRounds = WORKOUTS[discipline].slice(0, 3).flatMap((r) => r.combos);
+      return {
+        name: `Round ${roundNum}: Defend Kick - ATK - Move - ATK`,
+        chunkMode: "def_kick_atk_move_atk",
+        getCombo: () => `${randomFrom(allDef)}. ${randomFrom(moveRounds)}`
+      };
+    }
 
-    function getAvailableRoundTypeOptions() {
-      if (state.style === "boxing") return BASE_ROUND_TYPE_OPTIONS;
-      const opts = BASE_ROUND_TYPE_OPTIONS.concat(KICK_DEF_ROUND_TYPE_OPTIONS);
+    function createRoundByType(discipline, type, roundNum) {
+      const base = WORKOUTS[discipline];
+      const feints = FEINT_COMBOS[discipline];
+      const ss = STANCE_SWITCH_WORKOUTS[discipline];
+
+      if (type === "r1") return { ...base[0], name: `Round ${roundNum}: Step In - ATK` };
+      if (type === "r2") return { ...base[1], name: `Round ${roundNum}: Step Out - ATK` };
+      if (type === "r3") return { ...base[2], name: `Round ${roundNum}: Move / Step Off - ATK` };
+      if (type === "r4") return { ...base[3], name: `Round ${roundNum}: ATK - MOVE - ATK` };
+      if (type === "r5") return { ...base[4], name: `Round ${roundNum}: MOVE - ATK - MOVE - ATK` };
+      if (type === "r6") return { ...base[5], name: `Round ${roundNum}: ATK - DEF - ATK - MOVE - ATK` };
+      if (type === "def_atk") return { name: `Round ${roundNum}: DEF - ATK`, chunkMode: null, combos: DEF_ATK_COMBOS[discipline] };
+      if (type === "atk_def") return { name: `Round ${roundNum}: ATK - DEF`, chunkMode: null, combos: ATK_DEF_COMBOS[discipline] };
+      if (type === "alt_r6") {
+        const pool = [...base[0].combos, ...base[1].combos, ...base[2].combos, ...base[3].combos, ...base[4].combos];
+        return { name: `Round ${roundNum}: Alternating R1-3 & R4-5`, chunkMode: null, combos: pool };
+      }
+      if (type === "feint_atk") return { name: `Round ${roundNum}: Feint / Fake - ATK`, chunkMode: null, combos: feints.feint_atk };
+      if (type === "atk_feint_atk") return { name: `Round ${roundNum}: ATK - Feint / Fake - ATK`, chunkMode: "atk_feint_atk", combos: feints.atk_feint_atk };
+      if (type === "feint_atk_move_atk") return { name: `Round ${roundNum}: Feint / Fake - ATK - MOVE - ATK`, chunkMode: "feint_atk_move_atk", combos: feints.feint_atk_move_atk };
+      if (type.startsWith("kd_") && discipline !== "boxing") return createKickDefenseRound(discipline, type, roundNum);
+      if (type.startsWith("ss_") && ss) {
+        const idx = parseInt(type.replace("ss_", ""), 10) - 1;
+        return { ...ss[idx], name: ss[idx].name.replace(/^Round \d+/, `Round ${roundNum}`) };
+      }
+      return { ...base[0], name: `Round ${roundNum}: Step In - ATK` };
+    }
+
+    function buildRounds(discipline, structure) {
+      const base = WORKOUTS[discipline];
+      const feints = FEINT_COMBOS[discipline];
+
+      if (structure === "1") return base.map((r) => ({ ...r }));
+
+      if (structure === "2") {
+        return [
+          { ...base[0] },
+          { ...base[1] },
+          { ...base[2] },
+          { name: "Round 4: DEF - ATK", chunkMode: null, combos: DEF_ATK_COMBOS[discipline] },
+          { name: "Round 5: ATK - DEF", chunkMode: null, combos: ATK_DEF_COMBOS[discipline] },
+          createRoundByType(discipline, "alt_r6", 6)
+        ];
+      }
+
+      if (structure === "3") {
+        return [
+          { ...base[0] },
+          { ...base[1] },
+          { ...base[2] },
+          { name: "Round 4: Feint / Fake - ATK", chunkMode: null, combos: feints.feint_atk },
+          { name: "Round 5: ATK - Feint / Fake - ATK", chunkMode: "atk_feint_atk", combos: feints.atk_feint_atk },
+          { name: "Round 6: Feint / Fake - ATK - MOVE - ATK", chunkMode: "feint_atk_move_atk", combos: feints.feint_atk_move_atk }
+        ];
+      }
+
+      if (structure === "5" && discipline !== "boxing") {
+        return [
+          createKickDefenseRound(discipline, "kd_check", 1),
+          createKickDefenseRound(discipline, "kd_evade", 2),
+          createKickDefenseRound(discipline, "kd_block", 3),
+          createKickDefenseRound(discipline, "kd_atk_def_atk", 4),
+          createKickDefenseRound(discipline, "kd_move_def_atk", 5),
+          createKickDefenseRound(discipline, "kd_def_atk_move_atk", 6)
+        ];
+      }
+
+      if (structure === "6" && STANCE_SWITCH_WORKOUTS[discipline]) {
+        return STANCE_SWITCH_WORKOUTS[discipline].map((r) => ({ ...r }));
+      }
+
+      if (structure === "7" && discipline === "japanese_kickboxing") {
+        return Array.from({ length: 6 }, (_, i) => ({
+          name: `Round ${i + 1}: Yuki Yoza`,
+          chunkMode: null,
+          combos: YUKI_YOZA_COMBOS
+        }));
+      }
+
+      if (structure === "8" && discipline === "japanese_kickboxing") {
+        return Array.from({ length: 6 }, (_, i) => ({
+          name: `Round ${i + 1}: Mikazuki Geri`,
+          chunkMode: null,
+          combos: MIKAZUKI_GERI_COMBOS
+        }));
+      }
+
+      if (structure === "9" && discipline === "dutch_kickboxing") {
+        return Array.from({ length: 6 }, (_, i) => ({
+          name: `Round ${i + 1}: Pressure Fighting`,
+          chunkMode: null,
+          combos: DUTCH_PRESSURE_COMBOS
+        }));
+      }
+
+      return state.customRoundTypes.map((t, i) => createRoundByType(discipline, t, i + 1));
+    }
+
+    // ==========================================
+    // CUSTOM BUILDER UI
+    // ==========================================
+    function getAvailableCustomOptions() {
+      const opts = [
+        { value: "r1", label: "Step In - ATK" },
+        { value: "r2", label: "Step Out - ATK" },
+        { value: "r3", label: "Move / Step Off - ATK" },
+        { value: "r4", label: "ATK - MOVE - ATK" },
+        { value: "r5", label: "MOVE - ATK - MOVE - ATK" },
+        { value: "r6", label: "ATK - DEF - ATK - MOVE - ATK" },
+        { value: "def_atk", label: "DEF - ATK" },
+        { value: "atk_def", label: "ATK - DEF" },
+        { value: "alt_r6", label: "Alternating R1-3 & R4-5" },
+        { value: "feint_atk", label: "Feint / Fake - ATK" },
+        { value: "atk_feint_atk", label: "ATK - Feint / Fake - ATK" },
+        { value: "feint_atk_move_atk", label: "Feint / Fake - ATK - MOVE - ATK" }
+      ];
+
+      if (state.style !== "boxing") {
+        const blockLabel = state.style === "muay_thai" ? "Catch Body Kick - ATK" : "Dutch Block Body Kick - ATK";
+        opts.push(
+          { value: "kd_check", label: "Check - ATK" },
+          { value: "kd_evade", label: "Evade - ATK" },
+          { value: "kd_block", label: blockLabel },
+          { value: "kd_atk_def_atk", label: "ATK - Defend Kick - ATK" },
+          { value: "kd_move_def_atk", label: "Move - Defend Kick - ATK" },
+          { value: "kd_def_atk_move_atk", label: "Defend Kick - ATK - Move - ATK" }
+        );
+      }
+
       if (state.style === "muay_thai" || state.style === "japanese_kickboxing") {
-        return opts.concat(STANCE_SWITCH_ROUND_TYPE_OPTIONS);
+        opts.push(
+          { value: "ss_1", label: "ATK - Switch Stance" },
+          { value: "ss_2", label: "Switch Stance - ATK" },
+          { value: "ss_3", label: "ATK - Switch Stance - ATK" },
+          { value: "ss_4", label: "Switch Stance - ATK - Move - ATK" },
+          { value: "ss_5", label: "ATK - Switch Stance - Move - ATK" },
+          { value: "ss_6", label: "ATK - DEF - Switch Stance - ATK" }
+        );
       }
       return opts;
     }
 
     function renderCustomRoundSelectors() {
-      const options = getAvailableRoundTypeOptions();
-      const validIds = new Set(options.map((o) => o.id));
-      customRoundSelects.innerHTML = "";
+      const opts = getAvailableCustomOptions();
+      const validValues = new Set(opts.map((o) => o.value));
+      customRoundsContainer.innerHTML = "";
 
-      state.customRoundTypes.forEach((selectedType, idx) => {
-        if (!validIds.has(selectedType)) {
-          selectedType = "step_in";
-          state.customRoundTypes[idx] = selectedType;
+      state.customRoundTypes.forEach((currentVal, idx) => {
+        if (!validValues.has(currentVal)) {
+          state.customRoundTypes[idx] = "r1";
         }
-
-        const row = document.createElement("div");
-        row.className = "flex items-center gap-2";
-
-        const label = document.createElement("span");
-        label.className = "text-xs font-bold text-slate-400 w-16 shrink-0";
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex flex-col gap-1";
+        const label = document.createElement("label");
+        label.className = "text-[11px] font-semibold text-slate-400";
         label.textContent = `Round ${idx + 1}`;
-
         const select = document.createElement("select");
-        select.className =
-          "flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-semibold text-slate-100 focus:outline-none focus:border-rose-500";
-        options.forEach((opt) => {
-          const option = document.createElement("option");
-          option.value = opt.id;
-          option.textContent =
-            opt.id === "kick_catch_block_atk"
-              ? state.style === "muay_thai"
-                ? "Catch Body Kick - ATK"
-                : "Dutch Block Body Kick - ATK"
-              : opt.label;
-          if (opt.id === selectedType) option.selected = true;
-          select.appendChild(option);
+        select.className = "bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-red-500";
+        opts.forEach((o) => {
+          const optEl = document.createElement("option");
+          optEl.value = o.value;
+          optEl.textContent = o.label;
+          if (o.value === state.customRoundTypes[idx]) optEl.selected = true;
+          select.appendChild(optEl);
         });
-
         select.addEventListener("change", (e) => {
           state.customRoundTypes[idx] = e.target.value;
         });
-
-        row.appendChild(label);
-        row.appendChild(select);
-        customRoundSelects.appendChild(row);
+        wrapper.appendChild(label);
+        wrapper.appendChild(select);
+        customRoundsContainer.appendChild(wrapper);
       });
     }
 
-    renderCustomRoundSelectors();
+    // ==========================================
+    // UI HELPERS & TIMER LOOP
+    // ==========================================
+    function setActiveClasses(list, target) {
+      list.forEach((el) => el.classList.remove("active"));
+      if (target) target.classList.add("active");
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      const m = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${m}:${rem < 10 ? "0" : ""}${rem}`;
+    }
+
+    function updateWorkoutUI() {
+      timerDisplay.textContent = formatTime(state.secondsLeft);
+      let total = PREP_SECONDS;
+      if (state.phase === "round") total = state.roundSeconds;
+      if (state.phase === "break") total = BREAK_SECONDS;
+      const pct = total > 0 ? Math.min(100, Math.max(0, ((total - state.secondsLeft) / total) * 100)) : 100;
+      progressBar.style.width = `${pct}%`;
+
+      if (state.phase === "prep") {
+        phaseBadge.textContent = "Get Ready";
+        phaseBadge.className = "px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2";
+        roundTitle.textContent = `Up Next: ${state.rounds[0]?.name || "Round 1"}`;
+        roundSub.textContent = "Starting on the bell";
+        calloutCard.classList.remove("round-active-glow");
+      } else if (state.phase === "round") {
+        const r = state.rounds[state.roundIndex];
+        phaseBadge.textContent = state.paused ? "Paused" : `Round ${state.roundIndex + 1} / ${state.rounds.length}`;
+        phaseBadge.className = "px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-red-500/20 text-red-300 border border-red-500/30 mb-2";
+        roundTitle.textContent = r ? r.name : `Round ${state.roundIndex + 1}`;
+        roundSub.textContent = `Pace: ${state.pace}x`;
+        calloutCard.classList.toggle("round-active-glow", !state.paused);
+      } else if (state.phase === "break") {
+        phaseBadge.textContent = "Rest";
+        phaseBadge.className = "px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2";
+        roundTitle.textContent = `Next: ${state.rounds[state.roundIndex + 1]?.name || ""}`;
+        roundSub.textContent = "Breathe & recover";
+        calloutCard.classList.remove("round-active-glow");
+      } else if (state.phase === "done") {
+        phaseBadge.textContent = "Complete";
+        phaseBadge.className = "px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-sky-500/20 text-sky-300 border border-sky-500/30 mb-2";
+        roundTitle.textContent = "Workout Finished!";
+        roundSub.textContent = "Great work on the bag.";
+        calloutCard.classList.remove("round-active-glow");
+      }
+    }
+
+    function pickNextCombo(roundObj) {
+      if (typeof roundObj.getCombo === "function") return roundObj.getCombo();
+      const pool = roundObj.combos || [];
+      if (!pool.length) return "Jab, Cross";
+      let next = randomFrom(pool);
+      if (pool.length > 1 && next === state.lastCombo) {
+        next = randomFrom(pool);
+      }
+      state.lastCombo = next;
+      return next;
+    }
+
+    function triggerNextCallout() {
+      const r = state.rounds[state.roundIndex];
+      if (!r) return;
+      const combo = pickNextCombo(r);
+      const chunks = getComboChunks(combo, r);
+      comboDisplay.textContent = chunks.length > 1 ? chunks.join("  |  ") : combo;
+      const pauseAfter = estimateExecutionTime(combo);
+      speakChunks(chunks, () => {
+        state.nextCalloutAt = Date.now() + pauseAfter * 1000;
+      });
+    }
+
+    function startPrep() {
+      state.phase = "prep";
+      state.roundIndex = 0;
+      state.secondsLeft = PREP_SECONDS;
+      state.paused = false;
+      state.lastCombo = "";
+      comboDisplay.textContent = "Get ready...";
+      updateWorkoutUI();
+      speakText(`Get ready. ${state.rounds[0]?.name || "Round 1"}.`);
+    }
+
+    function startRound(idx) {
+      stopSpeech();
+      state.phase = "round";
+      state.roundIndex = idx;
+      state.secondsLeft = state.roundSeconds;
+      state.nextCalloutAt = Date.now() + 900;
+      comboDisplay.textContent = "Fight!";
+      playBell(1);
+      updateWorkoutUI();
+    }
+
+    function startBreak() {
+      stopSpeech();
+      state.phase = "break";
+      state.secondsLeft = BREAK_SECONDS;
+      comboDisplay.textContent = "Rest — 1 minute break";
+      playBell(2);
+      updateWorkoutUI();
+      speakText("Rest.");
+    }
+
+    function finishWorkout() {
+      stopSpeech();
+      state.phase = "done";
+      state.secondsLeft = 0;
+      comboDisplay.textContent = "Session complete. Great job!";
+      playBell(3);
+      updateWorkoutUI();
+      speakText("Workout complete. Great job.");
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      releaseWakeLock();
+    }
+
+    function tick() {
+      if (state.paused || state.phase === "idle" || state.phase === "done") return;
+
+      state.secondsLeft -= 0.25;
+
+      if (state.phase === "prep") {
+        if (state.secondsLeft <= 0) startRound(0);
+      } else if (state.phase === "round") {
+        if (state.secondsLeft <= 0) {
+          if (state.roundIndex < state.rounds.length - 1) startBreak();
+          else finishWorkout();
+          return;
+        }
+        if (!state.isSpeaking && Date.now() >= state.nextCalloutAt && state.secondsLeft > 2.5) {
+          triggerNextCallout();
+        }
+      } else if (state.phase === "break") {
+        if (Math.abs(state.secondsLeft - 10) < 0.13) {
+          speakText("Ten seconds.");
+        }
+        if (state.secondsLeft <= 0) startRound(state.roundIndex + 1);
+      }
+
+      updateWorkoutUI();
+    }
+
+    function startWorkout() {
+      unlockAudio();
+      requestWakeLock();
+      state.rounds = buildRounds(state.style, state.structure);
+      setupScreen.classList.add("hidden");
+      workoutScreen.classList.remove("hidden");
+      pauseBtn.textContent = "Pause";
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      startPrep();
+      state.timerInterval = setInterval(tick, 250);
+    }
+
+    function endWorkout() {
+      stopSpeech();
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+      releaseWakeLock();
+      state.phase = "idle";
+      state.paused = false;
+      workoutScreen.classList.add("hidden");
+      setupScreen.classList.remove("hidden");
+    }
 
     // ==========================================
-    // SELECTION BUTTON HELPERS
+    // EVENT LISTENERS
     // ==========================================
-    function setActiveClasses(buttons, activeBtn) {
-      buttons.forEach((btn) => {
-        btn.classList.remove("bg-rose-500/15", "border-rose-500", "text-white", "shadow-sm");
-        btn.classList.add("bg-slate-900", "border-slate-800", "text-slate-300");
-        const sub = btn.querySelector("div:nth-child(2)");
-        if (sub) {
-          sub.classList.remove("text-rose-200/80");
-          sub.classList.add("text-slate-400");
+    function syncStyleVisibility() {
+      if (state.style !== "boxing") {
+        kickDefenseStructureBtn.classList.remove("hidden");
+      } else {
+        kickDefenseStructureBtn.classList.add("hidden");
+        if (state.structure === "5") {
+          state.structure = "1";
+          setActiveClasses(document.querySelectorAll(".structure-btn"), document.querySelector('.structure-btn[data-structure="1"]'));
         }
-      });
-      activeBtn.classList.remove("bg-slate-900", "border-slate-800", "text-slate-300");
-      activeBtn.classList.add("bg-rose-500/15", "border-rose-500", "text-white", "shadow-sm");
-      const activeSub = activeBtn.querySelector("div:nth-child(2)");
-      if (activeSub) {
-        activeSub.classList.remove("text-slate-400");
-        activeSub.classList.add("text-rose-200/80");
       }
+
+      if (state.style === "muay_thai" || state.style === "japanese_kickboxing") {
+        stanceSwitchStructureBtn.classList.remove("hidden");
+        stanceSwitchSubtitle.textContent = state.style === "muay_thai"
+          ? "Jonathan Haggerty inspired • forward/back switches"
+          : "Yuki Yoza / Masaaki Noiri inspired • forward/back switches";
+      } else {
+        stanceSwitchStructureBtn.classList.add("hidden");
+        if (state.structure === "6") {
+          state.structure = "1";
+          setActiveClasses(document.querySelectorAll(".structure-btn"), document.querySelector('.structure-btn[data-structure="1"]'));
+        }
+      }
+
+      if (state.style === "japanese_kickboxing") {
+        yukiYozaStructureBtn.classList.remove("hidden");
+        mikazukiGeriStructureBtn.classList.remove("hidden");
+      } else {
+        yukiYozaStructureBtn.classList.add("hidden");
+        mikazukiGeriStructureBtn.classList.add("hidden");
+        if (state.structure === "7" || state.structure === "8") {
+          state.structure = "1";
+          setActiveClasses(document.querySelectorAll(".structure-btn"), document.querySelector('.structure-btn[data-structure="1"]'));
+        }
+      }
+
+      if (state.style === "dutch_kickboxing") {
+        dutchPressureStructureBtn.classList.remove("hidden");
+      } else {
+        dutchPressureStructureBtn.classList.add("hidden");
+        if (state.structure === "9") {
+          state.structure = "1";
+          setActiveClasses(document.querySelectorAll(".structure-btn"), document.querySelector('.structure-btn[data-structure="1"]'));
+        }
+      }
+
+      renderCustomRoundSelectors();
     }
 
     document.querySelectorAll(".style-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.style = btn.dataset.style;
         setActiveClasses(document.querySelectorAll(".style-btn"), btn);
-        if (state.style === "boxing") {
-          kickDefStructureBtn.classList.add("hidden");
-          if (state.structure === "5") {
-            state.structure = "1";
-            setActiveClasses(
-              document.querySelectorAll(".structure-btn"),
-              document.querySelector('.structure-btn[data-structure="1"]')
-            );
-          }
-        } else {
-          kickDefStructureBtn.classList.remove("hidden");
-        }
-        if (state.style === "muay_thai" || state.style === "japanese_kickboxing") {
-          stanceSwitchStructureBtn.classList.remove("hidden");
-          stanceSwitchSubtitle.textContent =
-            state.style === "muay_thai"
-              ? "Jonathan Haggerty style • Switch combos, angles & defense"
-              : "Yuki Yoza / Masaaki Noiri style • Switch combos, calf kicks & defense";
-        } else {
-          stanceSwitchStructureBtn.classList.add("hidden");
-          if (state.structure === "6") {
-            state.structure = "1";
-            setActiveClasses(
-              document.querySelectorAll(".structure-btn"),
-              document.querySelector('.structure-btn[data-structure="1"]')
-            );
-          }
-        }
-        if (state.style === "japanese_kickboxing") {
-          yukiYozaStructureBtn.classList.remove("hidden");
-        } else {
-          yukiYozaStructureBtn.classList.add("hidden");
-          if (state.structure === "7") {
-            state.structure = "1";
-            setActiveClasses(
-              document.querySelectorAll(".structure-btn"),
-              document.querySelector('.structure-btn[data-structure="1"]')
-            );
-          }
-        }
-        renderCustomRoundSelectors();
+        syncStyleVisibility();
       });
     });
 
@@ -514,18 +1650,14 @@
       btn.addEventListener("click", () => {
         state.structure = btn.dataset.structure;
         setActiveClasses(document.querySelectorAll(".structure-btn"), btn);
-        if (state.structure === "4") {
-          customBuilder.classList.remove("hidden");
-        } else {
-          customBuilder.classList.add("hidden");
-        }
+        customBuilder.classList.toggle("hidden", state.structure !== "4");
       });
     });
 
-    document.querySelectorAll(".length-btn").forEach((btn) => {
+    document.querySelectorAll(".duration-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.roundSeconds = parseInt(btn.dataset.seconds, 10);
-        setActiveClasses(document.querySelectorAll(".length-btn"), btn);
+        state.roundSeconds = parseInt(btn.dataset.duration, 10);
+        setActiveClasses(document.querySelectorAll(".duration-btn"), btn);
       });
     });
 
@@ -538,772 +1670,36 @@
 
     toggleSoundBtn.addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
-      if (state.soundEnabled) {
-        soundDot.className = "w-2 h-2 rounded-full bg-emerald-400";
-        soundLabel.textContent = "Voice On";
-        toggleSoundBtn.classList.remove("text-slate-400");
-        toggleSoundBtn.classList.add("text-emerald-400");
-        unlockAudio();
-      } else {
-        soundDot.className = "w-2 h-2 rounded-full bg-slate-500";
-        soundLabel.textContent = "Muted";
-        toggleSoundBtn.classList.remove("text-emerald-400");
-        toggleSoundBtn.classList.add("text-slate-400");
-        cancelSpeech();
-      }
+      toggleSoundBtn.textContent = state.soundEnabled ? "Voice: ON" : "Voice: MUTED";
+      if (!state.soundEnabled) stopSpeech();
     });
 
-    // ==========================================
-    // AUDIO & WAKE LOCK (iOS SAFARI / CHROME SAFE)
-    // ==========================================
-    function unlockAudio() {
-      try {
-        if (!audioCtx || audioCtx.state === "closed" || audioCtx.state === "interrupted") {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) audioCtx = new AudioContextClass();
-        }
-        if (audioCtx) {
-          if (audioCtx.state === "suspended" || audioCtx.state === "interrupted") {
-            audioCtx.resume().catch(() => {});
-          }
-          // Play a 1-sample silent buffer to fully unlock Web Audio on iOS
-          const buffer = audioCtx.createBuffer(1, 1, 22050);
-          const source = audioCtx.createBufferSource();
-          source.buffer = buffer;
-          source.connect(audioCtx.destination);
-          source.start(0);
-        }
-      } catch (e) {}
-
-      if ("speechSynthesis" in window) {
-        try {
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-          // Trigger voice list load on iOS Safari without queuing a blank utterance
-          window.speechSynthesis.getVoices();
-        } catch (e) {}
-      }
-    }
-
-    // Re-unlock audio when returning to the app after an iOS audio-source switch
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && state.running && !state.paused) {
-        unlockAudio();
-      }
-    });
-
-    function getPreferredEnglishVoice() {
-      if (!("speechSynthesis" in window)) return null;
-      const voices = window.speechSynthesis.getVoices();
-      if (!voices || !voices.length) return null;
-      return (
-        voices.find((v) => v.localService && v.lang.startsWith("en-US")) ||
-        voices.find((v) => v.localService && v.lang.startsWith("en")) ||
-        voices.find((v) => v.lang.startsWith("en-US")) ||
-        voices.find((v) => v.lang.startsWith("en")) ||
-        null
-      );
-    }
-
-    function ringBell() {
-      if (!state.soundEnabled) return;
-      try {
-        if (!audioCtx || audioCtx.state === "closed" || audioCtx.state === "interrupted") {
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (AudioContextClass) audioCtx = new AudioContextClass();
-        }
-        if (!audioCtx) return;
-        if (audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-        const now = audioCtx.currentTime;
-        const freqs = [880, 1320, 1760];
-        freqs.forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = i === 0 ? "triangle" : "sine";
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.18 / (i + 1), now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.92);
-        });
-      } catch (e) {}
-    }
-
-    function cancelSpeech() {
-      state.speechSessionId += 1;
-      state.isSpeaking = false;
-      activeUtterance = null;
-      if (speechWatchdogId) {
-        clearTimeout(speechWatchdogId);
-        speechWatchdogId = null;
-      }
-      if (chunkTimerId) {
-        clearTimeout(chunkTimerId);
-        chunkTimerId = null;
-      }
-      if ("speechSynthesis" in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch (e) {}
-      }
-    }
-
-    function speakText(text, onDone) {
-      if (!state.soundEnabled || !("speechSynthesis" in window)) {
-        if (onDone) onDone();
-        return;
-      }
-
-      const sessionId = ++state.speechSessionId;
-      state.isSpeaking = true;
-      if (speechWatchdogId) clearTimeout(speechWatchdogId);
-
-      let finished = false;
-      const finish = () => {
-        if (finished || sessionId !== state.speechSessionId) return;
-        finished = true;
-        if (speechWatchdogId) {
-          clearTimeout(speechWatchdogId);
-          speechWatchdogId = null;
-        }
-        state.isSpeaking = false;
-        activeUtterance = null;
-        if (onDone) onDone();
-      };
-
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = "en-US";
-        utt.volume = 1.0;
-        utt.rate = 1.02;
-        const voice = getPreferredEnglishVoice();
-        if (voice) utt.voice = voice;
-
-        activeUtterance = utt;
-        utt.onend = finish;
-        utt.onerror = finish;
-        window.speechSynthesis.speak(utt);
-
-        // Safety watchdog in case iOS Safari drops the onend event
-        const maxMs = Math.max(3500, text.length * 95);
-        speechWatchdogId = setTimeout(finish, maxMs);
-      } catch (e) {
-        finish();
-      }
-    }
-
-    function getComboChunks(combo, roundObj) {
-      const parts = combo.split(".").map((p) => p.trim()).filter(Boolean);
-      const chunkMode = roundObj && roundObj.chunkMode;
-
-      if (chunkMode === "atk_move_atk" && parts.length === 3) {
-        return [`${parts[0]}. ${parts[1]}.`, parts[2]];
-      }
-      if (chunkMode === "move_atk_move_atk" && parts.length === 4) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
-      }
-      if (chunkMode === "full_seq" && parts.length === 5) {
-        return [`${parts[0]}.`, `${parts[1]}. ${parts[2]}.`, `${parts[3]}. ${parts[4]}.`];
-      }
-      if (chunkMode === "atk_feint_atk" && parts.length === 3) {
-        return [parts[0], `${parts[1]}. ${parts[2]}.`];
-      }
-      if (chunkMode === "feint_atk_move_atk" && parts.length === 4) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
-      }
-      if (chunkMode === "def_atk_move_atk" && parts.length >= 3) {
-        return [`${parts[0]}. ${parts[1]}.`, parts.slice(2).join(". ")];
-      }
-      if (chunkMode === "atk_switch_atk" && parts.length === 3) {
-        return [`${parts[0]}. ${parts[1]}.`, parts[2]];
-      }
-      if (chunkMode === "switch_atk_move_atk" && parts.length === 4) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
-      }
-      if (chunkMode === "atk_switch_move_atk" && parts.length === 4) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
-      }
-      if (chunkMode === "atk_def_switch_atk" && parts.length === 4) {
-        return [`${parts[0]}. ${parts[1]}.`, `${parts[2]}. ${parts[3]}.`];
-      }
-
-      return [combo];
-    }
-
-    function speakChunks(chunks, onDone) {
-      if (!chunks || !chunks.length) {
-        if (onDone) onDone();
-        return;
-      }
-      if (!state.soundEnabled || !("speechSynthesis" in window)) {
-        if (onDone) onDone();
-        return;
-      }
-
-      const sessionId = ++state.speechSessionId;
-      state.isSpeaking = true;
-
-      const speakAt = (idx) => {
-        if (sessionId !== state.speechSessionId) return;
-        if (idx >= chunks.length) {
-          state.isSpeaking = false;
-          activeUtterance = null;
-          if (onDone) onDone();
-          return;
-        }
-
-        let finished = false;
-        const advance = () => {
-          if (finished || sessionId !== state.speechSessionId) return;
-          finished = true;
-          if (speechWatchdogId) {
-            clearTimeout(speechWatchdogId);
-            speechWatchdogId = null;
-          }
-          if (idx < chunks.length - 1) {
-            chunkTimerId = setTimeout(() => speakAt(idx + 1), CHUNK_PAUSE_MS);
-          } else {
-            state.isSpeaking = false;
-            activeUtterance = null;
-            if (onDone) onDone();
-          }
-        };
-
-        try {
-          if (window.speechSynthesis.paused) {
-            window.speechSynthesis.resume();
-          }
-          const utt = new SpeechSynthesisUtterance(chunks[idx]);
-          utt.lang = "en-US";
-          utt.volume = 1.0;
-          utt.rate = 1.02; // Original combo callout speed
-          const voice = getPreferredEnglishVoice();
-          if (voice) utt.voice = voice;
-
-          activeUtterance = utt;
-          utt.onend = advance;
-          utt.onerror = advance;
-          window.speechSynthesis.speak(utt);
-
-          const maxMs = Math.max(3200, chunks[idx].length * 95);
-          speechWatchdogId = setTimeout(advance, maxMs);
-        } catch (e) {
-          advance();
-        }
-      };
-
-      speakAt(0);
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ("wakeLock" in navigator) {
-          wakeLock = await navigator.wakeLock.request("screen");
-        }
-      } catch (e) {}
-    }
-
-    function releaseWakeLock() {
-      try {
-        if (wakeLock) {
-          wakeLock.release();
-          wakeLock = null;
-        }
-      } catch (e) {}
-    }
-
-    // ==========================================
-    // ROUND BUILDER & TIMING HELPERS
-    // ==========================================
-    function estimateExecutionTime(combo) {
-      const parts = combo.replace(/\./g, ",").split(",").map((p) => p.trim()).filter(Boolean);
-      const actionCount = parts.length;
-      const lower = combo.toLowerCase();
-      let bonus = 0;
-      const keywords = [
-        "kick", "knee", "pivot", "roll", "check", "parry", "catch", "brush",
-        "evade", "lean", "pull", "block", "superman", "gazelle", "spinning",
-        "jumping", "shell", "dutch"
-      ];
-      keywords.forEach((kw) => {
-        if (lower.includes(kw)) bonus += 0.35;
-      });
-      if (lower.includes("feint") || lower.includes("fake")) bonus += 0.35;
-      return Number(((2.0 + actionCount * 0.75 + bonus) * state.pace).toFixed(1));
-    }
-
-    function createRoundByType(discipline, typeId, roundNumber) {
-      const baseRounds = WORKOUTS[discipline];
-      const poolMovement = baseRounds[0].combos
-        .concat(baseRounds[1].combos)
-        .concat(baseRounds[2].combos);
-      const poolDefAtk = DEF_ATK_COMBOS[discipline].concat(ATK_DEF_COMBOS[discipline]);
-
-      switch (typeId) {
-        case "step_in":
-          return { name: `Round ${roundNumber}: Step In - ATK`, combos: baseRounds[0].combos };
-        case "step_out":
-          return { name: `Round ${roundNumber}: Step Out - ATK`, combos: baseRounds[1].combos };
-        case "sideways":
-          return { name: `Round ${roundNumber}: Step Sideways / Off - ATK`, combos: baseRounds[2].combos };
-        case "atk_move_atk":
-          return { name: `Round ${roundNumber}: ATK - MOVE - ATK`, combos: baseRounds[3].combos, chunkMode: "atk_move_atk" };
-        case "move_atk_move_atk":
-          return { name: `Round ${roundNumber}: MOVE - ATK - MOVE - ATK`, combos: baseRounds[4].combos, chunkMode: "move_atk_move_atk" };
-        case "full_seq":
-          return { name: `Round ${roundNumber}: ATK - DEF - ATK - MOVE - ATK`, combos: baseRounds[5].combos, chunkMode: "full_seq" };
-        case "def_atk":
-          return { name: `Round ${roundNumber}: DEF - ATK`, combos: DEF_ATK_COMBOS[discipline] };
-        case "atk_def":
-          return { name: `Round ${roundNumber}: ATK - DEF`, combos: ATK_DEF_COMBOS[discipline] };
-        case "alternating":
-          return { name: `Round ${roundNumber}: Alternating - Movement and Defense`, alternatingPools: [poolMovement, poolDefAtk] };
-        case "feint_atk":
-          return { name: `Round ${roundNumber}: Feint / Fake - ATK`, combos: FEINT_ATK_COMBOS[discipline] };
-        case "atk_feint_atk":
-          return { name: `Round ${roundNumber}: ATK - Feint / Fake - ATK`, combos: ATK_FEINT_ATK_COMBOS[discipline], chunkMode: "atk_feint_atk" };
-        case "feint_atk_move_atk":
-          return { name: `Round ${roundNumber}: Feint / Fake - ATK - MOVE - ATK`, combos: FEINT_ATK_MOVE_ATK_COMBOS[discipline], chunkMode: "feint_atk_move_atk" };
-        case "kick_check_atk":
-          return { name: `Round ${roundNumber}: Check - ATK`, combos: KICK_DEF_CHECK_COMBOS[discipline] };
-        case "kick_evade_atk":
-          return { name: `Round ${roundNumber}: Evade - ATK`, combos: KICK_DEF_EVADE_COMBOS[discipline] };
-        case "kick_catch_block_atk": {
-          const r3Label =
-            discipline === "muay_thai"
-              ? "Catch Body Kick - ATK"
-              : "Dutch Block Body Kick - ATK";
-          return { name: `Round ${roundNumber}: ${r3Label}`, combos: KICK_DEF_CATCH_BLOCK_COMBOS[discipline] };
-        }
-        case "atk_defend_kick_atk": {
-          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
-            .concat(KICK_DEF_EVADE_COMBOS[discipline])
-            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
-          const leadAtks = KICK_DEF_LEAD_ATTACKS[discipline];
-          return {
-            name: `Round ${roundNumber}: ATK - Defend Kick - ATK`,
-            generator: () => {
-              const atk = leadAtks[Math.floor(Math.random() * leadAtks.length)];
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              return `${atk}. ${defAtk}`;
-            },
-          };
-        }
-        case "move_defend_kick_atk": {
-          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
-            .concat(KICK_DEF_EVADE_COMBOS[discipline])
-            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
-          return {
-            name: `Round ${roundNumber}: Move - Defend Kick - ATK`,
-            generator: () => {
-              const move = KICK_DEF_MOVES[Math.floor(Math.random() * KICK_DEF_MOVES.length)];
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              return `${move}. ${defAtk}`;
-            },
-          };
-        }
-        case "defend_kick_atk_move_atk": {
-          const r1to3Pool = KICK_DEF_CHECK_COMBOS[discipline]
-            .concat(KICK_DEF_EVADE_COMBOS[discipline])
-            .concat(KICK_DEF_CATCH_BLOCK_COMBOS[discipline]);
-          return {
-            name: `Round ${roundNumber}: Defend Kick - ATK - Move - ATK`,
-            chunkMode: "def_atk_move_atk",
-            generator: () => {
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              const moveAtk = poolMovement[Math.floor(Math.random() * poolMovement.length)];
-              return `${defAtk}. ${moveAtk}`;
-            },
-          };
-        }
-        case "stance_atk_switch":
-          return { name: `Round ${roundNumber}: ATK - Switch Stance`, combos: STANCE_SWITCH_WORKOUTS[discipline][0] };
-        case "stance_switch_atk":
-          return { name: `Round ${roundNumber}: Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][1] };
-        case "stance_atk_switch_atk":
-          return { name: `Round ${roundNumber}: ATK - Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][2], chunkMode: "atk_switch_atk" };
-        case "stance_switch_atk_move_atk":
-          return { name: `Round ${roundNumber}: Switch Stance - ATK - Move - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][3], chunkMode: "switch_atk_move_atk" };
-        case "stance_atk_switch_move_atk":
-          return { name: `Round ${roundNumber}: ATK - Switch Stance - Move - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][4], chunkMode: "atk_switch_move_atk" };
-        case "stance_atk_def_switch_atk":
-          return { name: `Round ${roundNumber}: ATK - DEF - Switch Stance - ATK`, combos: STANCE_SWITCH_WORKOUTS[discipline][5], chunkMode: "atk_def_switch_atk" };
-        default:
-          return { name: `Round ${roundNumber}: Step In - ATK`, combos: baseRounds[0].combos };
-      }
-    }
-
-    function buildRounds(discipline, structure) {
-      if (structure === "1") {
-        return [
-          "step_in",
-          "step_out",
-          "sideways",
-          "atk_move_atk",
-          "move_atk_move_atk",
-          "full_seq",
-        ].map((t, i) => createRoundByType(discipline, t, i + 1));
-      }
-
-      if (structure === "2") {
-        return [
-          "step_in",
-          "step_out",
-          "sideways",
-          "def_atk",
-          "atk_def",
-          "alternating",
-        ].map((t, i) => createRoundByType(discipline, t, i + 1));
-      }
-
-      if (structure === "3") {
-        return [
-          "step_in",
-          "step_out",
-          "sideways",
-          "feint_atk",
-          "atk_feint_atk",
-          "feint_atk_move_atk",
-        ].map((t, i) => createRoundByType(discipline, t, i + 1));
-      }
-
-      if (structure === "5" && discipline !== "boxing") {
-        const checks = KICK_DEF_CHECK_COMBOS[discipline];
-        const evades = KICK_DEF_EVADE_COMBOS[discipline];
-        const catchBlocks = KICK_DEF_CATCH_BLOCK_COMBOS[discipline];
-        const r1to3Pool = checks.concat(evades).concat(catchBlocks);
-        const leadAtks = KICK_DEF_LEAD_ATTACKS[discipline];
-        const moveAtkPool = WORKOUTS[discipline][0].combos
-          .concat(WORKOUTS[discipline][1].combos)
-          .concat(WORKOUTS[discipline][2].combos);
-        const r3Label =
-          discipline === "muay_thai"
-            ? "Round 3: Catch Body Kick - ATK"
-            : "Round 3: Dutch Block Body Kick - ATK";
-
-        return [
-          { name: "Round 1: Check - ATK", combos: checks },
-          { name: "Round 2: Evade - ATK", combos: evades },
-          { name: r3Label, combos: catchBlocks },
-          {
-            name: "Round 4: ATK - Defend Kick - ATK",
-            generator: () => {
-              const atk = leadAtks[Math.floor(Math.random() * leadAtks.length)];
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              return `${atk}. ${defAtk}`;
-            },
-          },
-          {
-            name: "Round 5: Move - Defend Kick - ATK",
-            generator: () => {
-              const move = KICK_DEF_MOVES[Math.floor(Math.random() * KICK_DEF_MOVES.length)];
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              return `${move}. ${defAtk}`;
-            },
-          },
-          {
-            name: "Round 6: Defend Kick - ATK - Move - ATK",
-            chunkMode: "def_atk_move_atk",
-            generator: () => {
-              const defAtk = r1to3Pool[Math.floor(Math.random() * r1to3Pool.length)];
-              const moveAtk = moveAtkPool[Math.floor(Math.random() * moveAtkPool.length)];
-              return `${defAtk}. ${moveAtk}`;
-            },
-          },
-        ];
-      }
-
-      if (structure === "6" && (discipline === "muay_thai" || discipline === "japanese_kickboxing")) {
-        return [
-          "stance_atk_switch",
-          "stance_switch_atk",
-          "stance_atk_switch_atk",
-          "stance_switch_atk_move_atk",
-          "stance_atk_switch_move_atk",
-          "stance_atk_def_switch_atk",
-        ].map((t, i) => createRoundByType(discipline, t, i + 1));
-      }
-
-      if (structure === "7" && discipline === "japanese_kickboxing") {
-        return Array.from({ length: 6 }, (_, i) => ({
-          name: `Round ${i + 1}: Yuki Yoza`,
-          combos: YUKI_YOZA_COMBOS,
-        }));
-      }
-
-      return state.customRoundTypes.map((t, i) => createRoundByType(discipline, t, i + 1));
-    }
-
-    function formatTime(secs) {
-      const clamped = Math.max(0, Math.ceil(secs));
-      const m = Math.floor(clamped / 60);
-      const s = clamped % 60;
-      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-    }
-
-    function renderRoundPills() {
-      roundPills.innerHTML = "";
-      state.rounds.forEach((_, idx) => {
-        const dot = document.createElement("div");
-        let cls = "h-2 rounded-full transition-all ";
-        if (idx < state.roundIndex) {
-          cls += "w-6 bg-emerald-500";
-        } else if (idx === state.roundIndex && state.phase === "round") {
-          cls += "w-8 bg-rose-500";
-        } else if (idx === state.roundIndex && state.phase === "rest") {
-          cls += "w-6 bg-amber-400";
-        } else {
-          cls += "w-5 bg-slate-800";
-        }
-        dot.className = cls;
-        roundPills.appendChild(dot);
-      });
-    }
-
-    function showView(view) {
-      setupView.classList.add("hidden");
-      workoutView.classList.add("hidden");
-      completeView.classList.add("hidden");
-      view.classList.remove("hidden");
-    }
-
-    // ==========================================
-    // WORKOUT PHASES & LOOP
-    // ==========================================
-    function startPrep() {
-      state.phase = "prep";
-      state.roundIndex = 0;
-      state.remaining = PREP_SECONDS;
-      state.comboCooldown = 0;
-      state.tenSecWarned = false;
-      roundNameEl.textContent = state.rounds[0].name;
-      phaseBadge.textContent = "Get Ready";
-      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30";
-      timerSublabel.textContent = "Starting Soon";
-      comboCounter.textContent = "Combo #0";
-      poolTag.classList.add("hidden");
-      comboText.textContent = "Hands up. First round starts soon.";
-      timerDisplay.textContent = formatTime(state.remaining);
-      renderRoundPills();
-      speakText("Get ready. Workout starts in 5 seconds.");
-    }
-
-    function startRound(idx) {
-      state.phase = "round";
-      state.roundIndex = idx;
-      state.remaining = state.roundSeconds;
-      state.comboNum = 0;
-      state.lastCombo = null;
-      state.poolIndex = 0;
-      state.comboCooldown = 0.8;
-      state.tenSecWarned = false;
-
-      const rd = state.rounds[idx];
-      roundNameEl.textContent = rd.name;
-      phaseBadge.textContent = `Round ${idx + 1} of ${state.rounds.length}`;
-      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30";
-      timerSublabel.textContent = "Work";
-      comboCounter.textContent = "Combo #0";
-      poolTag.classList.add("hidden");
-      comboText.textContent = "Listen for the callout...";
-      timerDisplay.textContent = formatTime(state.remaining);
-      renderRoundPills();
-
-      ringBell();
-      speakText(rd.name);
-    }
-
-    function startRest() {
-      state.phase = "rest";
-      state.remaining = BREAK_SECONDS;
-      state.tenSecWarned = false;
-      const nextName = state.rounds[state.roundIndex + 1].name;
-      roundNameEl.textContent = `Up next: ${nextName}`;
-      phaseBadge.textContent = "Rest";
-      phaseBadge.className = "px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-      timerSublabel.textContent = "Recover";
-      comboCounter.textContent = "Break";
-      poolTag.classList.add("hidden");
-      comboText.textContent = "Breathe & shake it out";
-      timerDisplay.textContent = formatTime(state.remaining);
-      renderRoundPills();
-
-      ringBell();
-      speakText(`End of round ${state.roundIndex + 1}. Rest for one minute.`);
-    }
-
-    function finishWorkout() {
-      state.running = false;
-      state.paused = false;
-      if (state.rafId) {
-        cancelAnimationFrame(state.rafId);
-        state.rafId = null;
-      }
-      releaseWakeLock();
-      ringBell();
-      speakText("Workout complete. Great work.");
-
-      const styleName = state.style.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      const mins = Math.round(state.roundSeconds / 60);
-      completeSummary.textContent = `${styleName} • ${state.rounds.length} × ${mins} min rounds completed.`;
-      showView(completeView);
-    }
-
-    function callNextCombo() {
-      const rd = state.rounds[state.roundIndex];
-      let combo = null;
-      let tag = null;
-
-      if (rd.generator) {
-        for (let i = 0; i < 5; i++) {
-          combo = rd.generator();
-          if (combo !== state.lastCombo) break;
-        }
-      } else {
-        let activePool = rd.combos;
-        if (rd.alternatingPools) {
-          activePool = rd.alternatingPools[state.poolIndex];
-          tag = state.poolIndex === 0 ? "R1-3" : "R4-5";
-          state.poolIndex = 1 - state.poolIndex;
-        }
-        const choices = activePool.filter((c) => c !== state.lastCombo);
-        combo = choices[Math.floor(Math.random() * choices.length)];
-      }
-
-      state.lastCombo = combo;
-      state.comboNum += 1;
-
-      const chunks = getComboChunks(combo, rd);
-      comboCounter.textContent = `Combo #${state.comboNum}`;
-      if (tag) {
-        poolTag.textContent = tag;
-        poolTag.classList.remove("hidden");
-      } else {
-        poolTag.classList.add("hidden");
-      }
-      comboText.textContent = chunks.length > 1 ? chunks.join(" | ") : combo;
-
-      const execPause = estimateExecutionTime(combo);
-      speakChunks(chunks, () => {
-        if (state.running && !state.paused && state.phase === "round") {
-          state.comboCooldown = execPause;
-        }
-      });
-    }
-
-    function tick(now) {
-      if (!state.running) return;
-      const dt = Math.min(0.25, (now - state.lastTickTime) / 1000);
-      state.lastTickTime = now;
-
-      if (!state.paused) {
-        state.remaining -= dt;
-        timerDisplay.textContent = formatTime(state.remaining);
-
-        if (state.phase === "prep") {
-          if (state.remaining <= 0) {
-            startRound(0);
-          }
-        } else if (state.phase === "round") {
-          if (!state.isSpeaking && state.remaining > 3) {
-            state.comboCooldown -= dt;
-            if (state.comboCooldown <= 0) {
-              callNextCombo();
-            }
-          }
-          if (state.remaining <= 0) {
-            cancelSpeech();
-            if (state.roundIndex < state.rounds.length - 1) {
-              startRest();
-            } else {
-              finishWorkout();
-              return;
-            }
-          }
-        } else if (state.phase === "rest") {
-          if (!state.tenSecWarned && state.remaining <= 10) {
-            state.tenSecWarned = true;
-            speakText("Ten seconds.");
-          }
-          if (state.remaining <= 0) {
-            cancelSpeech();
-            startRound(state.roundIndex + 1);
-          }
-        }
-      }
-
-      state.rafId = requestAnimationFrame(tick);
-    }
-
-    // ==========================================
-    // CONTROL BUTTON HANDLERS
-    // ==========================================
-    startBtn.addEventListener("click", () => {
-      unlockAudio();
-      requestWakeLock();
-      state.rounds = buildRounds(state.style, state.structure);
-      state.running = true;
-      state.paused = false;
-      pauseBtnText.textContent = "Pause";
-      showView(workoutView);
-      startPrep();
-      state.lastTickTime = performance.now();
-      state.rafId = requestAnimationFrame(tick);
-    });
+    startBtn.addEventListener("click", startWorkout);
 
     pauseBtn.addEventListener("click", () => {
-      if (!state.running) return;
+      if (state.phase === "done" || state.phase === "idle") return;
       state.paused = !state.paused;
-      pauseBtnText.textContent = state.paused ? "Resume" : "Pause";
+      pauseBtn.textContent = state.paused ? "Resume" : "Pause";
       if (state.paused) {
-        cancelSpeech();
-        timerSublabel.textContent = "Paused";
+        stopSpeech();
       } else {
         unlockAudio();
-        state.lastTickTime = performance.now();
-        timerSublabel.textContent = state.phase === "round" ? "Work" : state.phase === "rest" ? "Recover" : "Starting Soon";
       }
+      updateWorkoutUI();
     });
 
     skipBtn.addEventListener("click", () => {
-      if (!state.running) return;
-      cancelSpeech();
-      if (state.phase === "prep") {
-        startRound(0);
-      } else if (state.phase === "round") {
-        if (state.roundIndex < state.rounds.length - 1) {
-          startRest();
-        } else {
-          finishWorkout();
-        }
-      } else if (state.phase === "rest") {
-        startRound(state.roundIndex + 1);
-      }
+      if (state.phase === "prep") startRound(0);
+      else if (state.phase === "round") {
+        if (state.roundIndex < state.rounds.length - 1) startBreak();
+        else finishWorkout();
+      } else if (state.phase === "break") startRound(state.roundIndex + 1);
     });
 
-    endBtn.addEventListener("click", () => {
-      state.running = false;
-      state.paused = false;
-      cancelSpeech();
-      if (state.rafId) {
-        cancelAnimationFrame(state.rafId);
-        state.rafId = null;
-      }
-      releaseWakeLock();
-      showView(setupView);
-    });
+    endBtn.addEventListener("click", endWorkout);
 
-    doneBtn.addEventListener("click", () => {
-      showView(setupView);
-    });
+    // Initialize UI
+    syncStyleVisibility();
   </script>
 </body>
 </html>
